@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
 </div>
 <script src="../../config.js?v=7c10a2d0"></script><script src="../../comum/base.js?v=2592ac58"></script>
-<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=ac1c3f71"></script>
+<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=2732d550"></script><script src="cena3d.js?v=695faab7"></script>
 <script>
 // ===== Ajustes fáceis de mudar =====
 const CFG={duracaoDia:90,metaInicial:40,metaPorDia:9,metaMax:78,velMax:205,velPorDia:5,
@@ -89,8 +89,8 @@ function ambiente(t){
 }
 
 const el=(x,c,a,b,w,h)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()};
-// Tipos de veículo sorteados: t aponta para a lista TIPOS em veiculos3d.js. Os carros aparecem mais.
-const VE=[0,1,2,3,4,5,0,1,2,3,6,6,7,8,8].map(t=>({t,L:Veic.TIPOS[t].L,w:Veic.TIPOS[t].w}));
+// Tipos de veículo sorteados: t aponta para a lista TIPOS em veiculos3d.js. vezes diz quanto cada um aparece.
+const VE=Veic.TIPOS.flatMap((v,t)=>Array(v.vezes).fill({t,L:v.L,w:v.w}));
 const CEU={},ORIG={},NOMES=['manha','dia','chuva','tarde','noite'];let vez=0;
 const carrega=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='img/'+u+'.webp'});
 // copia para canvas antes da partida: evita a travada de decodificar imagem no meio do jogo
@@ -129,7 +129,7 @@ function dirige(dt){
  const min=Math.max(CFG.folgaMin,CFG.folga-S.dia*3);
  for(let u;!(u=S.filas[S.filas.length-1])||u.z+u.gap<330;){S.livre=cl(S.livre+Math.floor(Math.random()*3)-1,0,3);
   const a=Math.random(),n=a<.4?1:a<(S.dia<2?1:.86)?2:3,outras=[0,1,2,3].filter(i=>i!=S.livre).sort(()=>Math.random()-.5).slice(0,n),fl={livre:S.livre,z:u?u.z+u.gap:95,v:74+Math.random()*18,gap:min*(1+Math.random()*.35)};
-  S.filas.push(fl);for(const i of outras)S.carros.push({q:VE[Math.floor(Math.random()*VE.length)],fl,o:Math.random()*4,i,b:-.75+i*.5,x:-.75+i*.5,z:fl.z,f:Math.random()*7,
+  S.filas.push(fl);for(const i of outras)S.carros.push({q:VE[Math.floor(Math.random()*VE.length)],cor:Math.floor(Math.random()*Veic.CORES.length),fl,o:Math.random()*4,i,b:-.75+i*.5,x:-.75+i*.5,z:fl.z,f:Math.random()*7,
    // alguns mudam de faixa, sempre com a seta ligada e nunca para a faixa livre
    muda:Math.random()<.4?165+Math.random()*90:0,pisca:0,freia:0})}
 for(let i=0;i<S.filas.length;i++){const a=S.filas[i],b=S.filas[i+1];a.freia=0;if(b&&b.z-a.z<min&&a.v>b.v){a.v=Math.max(b.v,a.v-14*dt);a.freia=1}a.z+=(a.v-S.v)/3.6*dt}

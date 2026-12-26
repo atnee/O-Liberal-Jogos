@@ -28,8 +28,7 @@ const texBrilho=()=>tela(128,128,x=>{const q=x.createRadialGradient(64,64,0,64,6
 const texSombra=(w,L,ex,xr)=>{const mw=w*2+1.6,ml=L+1.6,e=64;return{mw,ml,t:tela(Math.round(mw*e/2),Math.round(ml*e/2),(x,W,H)=>{x.scale(e/2,e/2);x.shadowColor='#000';const mancha=(a,b,c,d,s,o)=>{x.save();x.globalAlpha=o;x.shadowBlur=s*e/2;x.shadowOffsetX=2000;x.fillStyle='#000';x.fillRect(a-2000/(e/2),b,c,d);x.restore()};
  mancha(.8,.75,w*2,L,.75,.62);mancha(.95,1,w*2-.3,L-.5,.35,.5);for(const z of ex)for(const s of xr?[-1,1]:[0])mancha(mw/2+s*xr-.2,ml-.8+z-.32,.4,.64,.16,.75)})}};
 
-// ===== Materiais: um para todos os veículos, com brilho e metal guardados em cada ponto
-function matVeic(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 brilho;varying vec2 vB;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=brilho;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vB;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vB.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vB.y;')};return m}
+// ===== Materiais das plantas (o dos veículos fica em veiculos3d.js)
 const uT={value:0};
 function matPlanta(vento,cima){const m=new T.MeshLambertMaterial({color:'#ffffff',vertexColors:true,side:T.DoubleSide});m.color.setScalar(1.25);if(vento)m.onBeforeCompile=s=>{s.uniforms.uT=uT;if(cima)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;attribute float fase;').replace('#include <begin_vertex>',`#include <begin_vertex>\nfloat k=position.y*position.y*${vento.toFixed(5)};transformed.x+=k*(sin(uT*1.7+fase*6.)+.4*sin(uT*4.1+fase*11.+position.x));transformed.z+=k*.5*cos(uT*1.3+fase*9.);`)};m.customProgramCacheKey=()=>'planta'+vento+!!cima;return m}
 
@@ -73,27 +72,27 @@ const alt=f=>{const j=Math.max(0,Math.min(NL+NA-2,Math.floor(f)));return mis(YT[
 function em(d){const f=(d-d0)/PASSO+NA,j=Math.max(0,Math.min(NL+NA-2,Math.floor(f))),t=f-j;Q.x=mis(XT[j],XT[j+1],t);Q.y=mis(YT[j],YT[j+1],t);Q.h=Math.atan(mis(HT[j],HT[j+1],t));Q.i=Math.atan((alt(f+.5)-alt(f-.5))/PASSO);return Q} // inclinação medida em 4 m: muda aos poucos
 
 // ===== Veículos
-let MV,MB,bug,luzF,SOL,CEUL,MOLDES=[],LIVRES=[],amb,texB,mPisca,mPocaF;
+let MV,MC,bug,luzF,SOL,CEUL,MOLDES=[],LIVRES=[],amb,texB,mPisca,mPocaF;
 function monta(M,base,comSombra){const g=new T.Group(),c=new T.Group();g.add(c);c.add(new T.Mesh(M.corpo,MV));const ml=new T.MeshStandardMaterial({color:'#c01024',emissive:'#ff1530',emissiveIntensity:.1,roughness:.3});if(M.luz)c.add(new T.Mesh(M.luz,ml));
  const ex=M.eixos.map(e=>{const p=new T.Group(),o=new T.Mesh(e.g,MV);p.position.set(e.x,e.r,e.z);p.add(o);g.add(p);return{p,o,r:e.r}});
  if(M.placa){const p=new T.Mesh(M.placa.geometry,new T.MeshStandardMaterial({map:M.placa.userData.placa,roughness:.5}));p.position.copy(M.placa.position);p.rotation.copy(M.placa.rotation);c.add(p)}
  const s=new T.Mesh(base.gs,base.ms);s.position.set(0,.03,-base.L/2+base.dz);s.renderOrder=1;g.add(s);
  const mh=new T.MeshBasicMaterial({map:texB,color:'#ff2a3c',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}),hs=M.luzes.map(l=>{const o=new T.Mesh(base.gh,mh);o.position.set(l[0],l[1],l[2]+.12);c.add(o);return o});
  cena.add(g);return{g,c,ml,mh,hs,ex,giro:0,rol:0,frei:0}}
-function preparaVeic(){MV=matVeic();const gh=new T.PlaneGeometry(1.5,1.5);const base=(L,w,ex,xr,dz=0)=>{const s=texSombra(w,L,ex,xr);return{L,dz,gh,gs:chao(s.mw,s.ml),ms:new T.MeshBasicMaterial({map:s.t,transparent:true,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}};
+function preparaVeic(){MC=Veic.CORES.map(Veic.material);MV=MC[0];const gh=new T.PlaneGeometry(1.5,1.5);const base=(L,w,ex,xr,dz=0)=>{const s=texSombra(w,L,ex,xr);return{L,dz,gh,gs:chao(s.mw,s.ml),ms:new T.MeshBasicMaterial({map:s.t,transparent:true,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}};
  MOLDES=Veic.TIPOS.map(t=>({M:Veic.assa(t.f()),b:base(t.L,t.w,t.eixos,t.w>.6?t.w-.18:0),t}));LIVRES=MOLDES.map(()=>[]);
  bug=monta(Veic.assa(Veic.buggy()),base(3.9,1.2,[-.65,-2.95],.98,.65));const pl=Veic.assa(Veic.piloto());bug.pil=new T.Mesh(pl.corpo,MV);bug.pil.position.set(-.33,1.56,-.72);bug.c.add(bug.pil);
  bug.est=0;bug.gui=0;bug.arf=0;
  mPisca=new T.MeshBasicMaterial({color:'#ffb020',fog:false});for(const m of MOLDES)m.gp=new T.BoxGeometry(.2,.14,.08);
  // luz dos faróis do trânsito no chão, à noite
  mPocaF=new T.MeshBasicMaterial({map:texB,color:'#ffe2a0',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false});for(const m of MOLDES)m.gf=chao(4.6,13)}
-function pega(q){let v=LIVRES[q].pop();if(!v){const m=MOLDES[q];v=monta(m.M,m.b);v.q=q;v.w=m.t.w;v.L=m.t.L;const l=m.M.luzes[m.M.luzes.length-1];v.pis=[-1,1].map(s=>{const o=new T.Mesh(m.gp,mPisca);o.position.set(s*Math.max(.18,Math.abs(l[0])+.12),l[1]+.17,l[2]);o.visible=false;v.c.add(o);return o});v.far=new T.Mesh(m.gf,mPocaF);v.far.position.set(0,.05,-m.t.L-6);v.far.renderOrder=1;v.g.add(v.far)}cena.add(v.g);v.g.visible=true;return v}
+function pega(q,cor=0){let v=LIVRES[q].pop();if(!v){const m=MOLDES[q];v=monta(m.M,m.b);v.q=q;v.w=m.t.w;v.L=m.t.L;const l=m.M.luzes[m.M.luzes.length-1];v.pis=[-1,1].map(s=>{const o=new T.Mesh(m.gp,mPisca);o.position.set(s*Math.max(.18,Math.abs(l[0])+.12),l[1]+.17,l[2]);o.visible=false;v.c.add(o);return o});v.far=new T.Mesh(m.gf,mPocaF);v.far.position.set(0,.05,-m.t.L-6);v.far.renderOrder=1;v.g.add(v.far)}v.c.children[0].material=MC[cor%MC.length];cena.add(v.g);v.g.visible=true;return v}
 // veículo guardado sai da cena: não custa nada enquanto espera a vez
 function solta1(c){if(c.v){cena.remove(c.v.g);LIVRES[c.v.q].push(c.v);c.v=null}}
 let usados=new Set();
 function transito(dt){const vivos=new Set(S.carros);for(const c of usados)if(!vivos.has(c)){solta1(c);usados.delete(c)}
  for(const c of S.carros){const d=D0+c.z,longe=d>420||d+c.q.L<.5; // só some quando a frente também já passou da câmera
-  if(longe){solta1(c);usados.delete(c);continue}if(!c.v){c.v=pega(c.q.t);usados.add(c);c.v.gy=0;c.v.rol=c.v.frei=0}
+  if(longe){solta1(c);usados.delete(c);continue}if(!c.v){c.v=pega(c.q.t,c.cor);usados.add(c);c.v.gy=0;c.v.rol=c.v.frei=0}
   const v=c.v,k=c.vis??=d,vel=c.fl.v/3.6,meio=em(d+v.L/2),yaw=-meio.h,px=meio.x+c.x*MP,py=meio.y,inc=meio.i;const lat=(c.vx||0)*MP;
   // a origem fica na traseira; gira em torno do meio para acompanhar a curva
   v.gy+=(Math.atan(lat/Math.max(8,vel))*1.15-v.gy)*Math.min(1,dt*7);const a=yaw-v.gy;v.g.position.set(px+Math.sin(a)*v.L/2,py-Math.sin(inc)*v.L/2,-(d+v.L/2)+Math.cos(a)*v.L/2);v.g.rotation.set(inc,a,0,'YXZ');
@@ -152,7 +151,7 @@ function inicia(canvas){R=new T.WebGLRenderer({canvas,antialias:true,alpha:true,
  const gc=new T.BufferGeometry();gc.setAttribute('position',new T.BufferAttribute(new Float32Array(NC*6),3).setUsage(T.DynamicDrawUsage));chuva=new T.LineSegments(gc,new T.LineBasicMaterial({color:'#e2f1f4',transparent:true,opacity:.4,fog:false}));chuva.frustumCulled=false;chuva.renderOrder=5;cena.add(chuva);pronta=true}
 // Desenha uma vez cada modelo antes da partida, na fase que estiver em E. index.html chama em todas as fases:
 // assim a chuva, as luzes da noite e os veículos já estão prontos quando aparecem e o jogo não engasga.
-function aquece(){const L=[];MOLDES.forEach((m,q)=>{for(let i=0;i<6;i++){const v=pega(q);v.g.position.set((q-4)*3,0,-40-i*12);v.pis.forEach(p=>p.visible=true);v.far.visible=true;for(const h of v.hs)h.visible=true;L.push(v)}});bug.g.visible=true;luzF.intensity=1;R.compile(cena,cam);R.render(cena,cam);const gl=R.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); // espera a placa de vídeo terminar
+function aquece(){const L=[];MOLDES.forEach((m,q)=>{for(let i=0;i<4;i++){const v=pega(q,q*4+i);v.g.position.set((q-7)*3,0,-40-i*12);v.pis.forEach(p=>p.visible=true);v.far.visible=true;for(const h of v.hs)h.visible=true;L.push(v)}});bug.g.visible=true;luzF.intensity=1;R.compile(cena,cam);R.render(cena,cam);const gl=R.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); // espera a placa de vídeo terminar
  for(const v of L){cena.remove(v.g);v.pis.forEach(p=>p.visible=false);LIVRES[v.q].push(v)}}
 // mesma perspectiva do céu: horizonte em HZ, V pontos por metro no pé da tela
 function tamanho(w,h,hz,v,d){if(!pronta)return;R.setPixelRatio(d);R.setSize(w,h,false);F=K*v;cam.h=(h-hz)/v;const c=1-2*hz/h,n=1,f=1600;cam.projectionMatrix.set(2*F/w,0,0,0, 0,2*F/h,-c,0, 0,0,-(f+n)/(f-n),-2*f*n/(f-n), 0,0,-1,0);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();pp.material.uniforms.f.value=F*d}

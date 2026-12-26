@@ -58,6 +58,10 @@ A pasta `ferramentas/ceu` tem o gerador das nuvens (C e Python). Ele não é usa
 
 A Rota do Açaí usa uma versão enxuta da biblioteca three.js (licença MIT), em `comum/vendor/three-rota.js`. Para refazer, em uma pasta temporária: `npm i three@0.170.0 esbuild`, copie `ferramentas/three/entrada.js` e rode `npx esbuild entrada.js --bundle --minify --format=iife --global-name=THREE --outfile=three-rota.js`.
 
+## Imagem ao compartilhar
+
+As páginas têm as marcas `og:` com o endereço completo `https://atnee.github.io/O-Liberal-Jogos/`. Se o site mudar de endereço, troque esse texto em `index.html` e em `jogos/*/index.html`, além de `url` em `config.js`.
+
 ## Marca
 
 As logos e o LibBot ficam em `comum/marca` e pertencem ao Grupo O Liberal. O azul da marca é `#013a82`. As falas do LibBot na página inicial estão no fim de `index.html`, na lista `falas`.

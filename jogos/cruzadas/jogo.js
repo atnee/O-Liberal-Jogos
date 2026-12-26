@@ -3,7 +3,7 @@ const I = Intervalo, $ = I.$, J = Cruzadas.gera(BANCO, I.numero, I.sorteio, I.em
 const casas = i => [...i.p].map((_, k) => (i.y + (i.v ? k : 0)) * C + i.x + (i.v ? 0 : k));
 itens.forEach(i => { i.c = casas(i); i.c.forEach((q, k) => certo[q] = i.p[k]); num[i.c[0]] = i.n; });
 const ordem = [...itens.filter(i => !i.v), ...itens.filter(i => i.v)];
-let E = I.le('cruzadas', {}); if (E.dia !== I.numero || E.g?.length !== L * C) E = { dia: I.numero, g: Array(L * C).fill(''), t: 0, aj: 0, ok: false };
+let E = I.le('cruzadas', {}); const qual = certo.join('.'); if (E.dia !== I.numero || E.qual !== qual) E = { dia: I.numero, qual, g: Array(L * C).fill(''), t: 0, aj: 0, ok: false };
 let w = ordem[0], s = w.c[0], err = new Set();
 const cheia = i => i.c.every(q => E.g[q]), tempo = t => `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`, salva = () => I.grava('cruzadas', E);
 $('gd').style.gridTemplateColumns = `repeat(${C},minmax(0,1fr))`;

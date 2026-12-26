@@ -31,7 +31,7 @@ Depois, abra `http://localhost:8000`.
 - `comum/base.js`: data do desafio, sorteio do dia, sequência e compartilhamento.
 - `jogos/palavra/palavras.js`: palavras que podem ser sorteadas.
 - `jogos/caca-palavras/temas.js`: temas e palavras.
-- `jogos/cruzadas/banco.js`: palavras e dicas das cruzadas.
+- `jogos/cruzadas/banco.js`: palavras e dicas das cruzadas. Depois de mexer, rode `node ferramentas/confere-cruzadas.mjs`, que aponta repetições, dicas que entregam a resposta e testa um ano de jogos.
 - `jogos/voo-do-guara/jogo.js`: a constante `CFG` controla gravidade, velocidade e tamanho dos vãos.
 - `jogos/rota-do-acai/index.html`: a constante `CFG` controla meta, velocidade, duração do dia, distância entre as fileiras de carros, curvas e subidas. As regras e a colisão também ficam nele. `cena3d.js` desenha a pista, o cenário, as luzes e as partículas; `veiculos3d.js` tem os modelos do Buggy e do trânsito, com o tamanho de cada um. As imagens dos céus ficam na pasta `img`.
 

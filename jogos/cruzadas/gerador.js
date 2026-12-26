@@ -16,9 +16,10 @@ const Cruzadas = (() => {
     return { nota: itens.length * 3 + cruz * 2 - Math.abs((x1 - x0) - (y1 - y0)) * .3, itens, x0, y0, C: x1 - x0 + 1, L: y1 - y0 + 1 };
   }
   function gera(banco, numero, sorteio, embaralha) {
-    // o banco é percorrido em blocos: palavras de dias seguidos não se repetem
-    const B = 40, dias = Math.floor(banco.length / B), ciclo = Math.floor((numero - 1) / dias), ini = (numero - 1) % dias * B;
-    const bloco = embaralha(banco, sorteio('cruz-banco' + ciclo)).slice(ini, ini + B).map(([o, dica]) => ({ o, p: sem(o), dica })), r = sorteio('cruz' + numero);
+    // o banco é dividido em duas metades fixas, percorridas em blocos: uma palavra só volta depois que a outra metade passa
+    const B = 40, meio = banco.length >> 1, dias = Math.max(1, Math.floor(meio / B)), volta = Math.floor((numero - 1) / dias), ini = (numero - 1) % dias * B;
+    const todas = embaralha(banco, sorteio('cruz-metades')), metade = volta % 2 ? todas.slice(meio) : todas.slice(0, meio);
+    const bloco = embaralha(metade, sorteio('cruz-banco' + volta)).slice(ini, ini + B).map(([o, dica]) => ({ o, p: sem(o), dica })), r = sorteio('cruz' + numero);
     let m = null; for (let t = 0; t < 40; t++) { const longas = embaralha(bloco, r).sort((a, b) => (b.p.length > 5) - (a.p.length > 5)), a = tenta(longas, r, 12); if (!m || a.nota > m.nota) m = a; }
     const itens = m.itens.map(i => ({ ...i, x: i.x - m.x0, y: i.y - m.y0 })).sort((a, b) => a.y - b.y || a.x - b.x || a.v - b.v);
     let n = 0, ult = ''; for (const i of itens) { const c = i.x + ',' + i.y; if (c !== ult) n++; ult = c; i.n = n; }

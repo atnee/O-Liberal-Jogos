@@ -1,0 +1,46 @@
+# Plataforma de jogos do jornal
+
+Site estático com jogos para os leitores, no celular e no computador. O nome "Intervalo" é provisório.
+
+| Jogo | Endereço | Renovação |
+| --- | --- | --- |
+| Rota do Açaí (corrida) | `/jogos/rota-do-acai/` | livre |
+| Palavra do dia | `/jogos/palavra/` | diária |
+| Sudoku, três níveis | `/jogos/sudoku/` | diária |
+| Caça-palavras temático | `/jogos/caca-palavras/` | diária |
+
+A página `/divulgar/` gera os QR Codes para o impresso.
+
+## Rodar no computador
+
+Não há instalação nem etapa de build. Na pasta do projeto:
+
+```
+python3 -m http.server 8000
+```
+
+Depois, abra `http://localhost:8000`.
+
+## Onde mexer
+
+- `config.js`: nome da plataforma, nome do jornal e endereço final.
+- `comum/base.css`: cores e estilo geral.
+- `comum/base.js`: data do desafio, sorteio do dia, sequência e compartilhamento.
+- `jogos/palavra/palavras.js`: palavras que podem ser sorteadas.
+- `jogos/caca-palavras/temas.js`: temas e palavras.
+- `jogos/rota-do-acai/index.html`: a constante `CFG` controla meta, velocidade e duração do dia.
+
+## Como os desafios diários funcionam
+
+O número da edição é contado a partir de `inicio`, em `config.js`, e serve de semente do sorteio. Assim, todos os leitores recebem o mesmo desafio sem precisar de servidor. Depois do lançamento, não mude `inicio` nem a lista de respostas: a ordem dos dias mudaria.
+
+## Limitações atuais
+
+- Sequências e recordes ficam só no aparelho do leitor. Ranking entre leitores exige servidor.
+- As respostas estão no código da página, então um leitor curioso consegue vê-las.
+
+## Créditos
+
+- Lista de tentativas aceitas: `an-array-of-portuguese-words` (MIT).
+- QR Code: `qrcode-generator`, de Kazuhiko Arase (MIT).
+- Fontes: Lilita One e Nunito, via Google Fonts.

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>QR Codes dos jogos</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum/base.css">
+<style>main{width:100%;max-width:1100px;margin:0 auto;padding:28px 16px}h1{font-size:36px}label{display:block;margin:14px 0 4px;font-weight:800}input{width:100%;max-width:560px;min-height:48px;font:inherit;font-size:17px;padding:0 14px;border:2px solid var(--linha);border-radius:12px;background:var(--bg);color:var(--ink)}
+#l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:18px;margin-top:22px}#l div{background:#fff;color:#2b0d2f;border:2px solid #cdb9d0;border-radius:18px;padding:16px;text-align:center}#l svg{width:100%;height:auto;display:block}#l h2{font-size:23px;margin:4px 0}#l small{overflow-wrap:anywhere;display:block;margin-bottom:12px}
+@media print{.topo,label,input,#l .btn,main>p{display:none}}</style></head><body>
+<header class="topo"><a href="../"><img src="../favicon.svg" alt=""><span><b data-plataforma></b><small>QR Codes para o impresso</small></span></a></header>
+<main><h1>QR Codes dos jogos</h1><p>Página de uso interno. Confira o endereço, baixe em SVG e teste com um celular antes de mandar para a gráfica.</p><label for="u">Endereço da plataforma</label><input id="u" type="url" placeholder="https://jogos.exemplo.com.br/"><div id="l"></div></main>
+<script src="../config.js"></script><script src="../comum/base.js"></script><script src="../comum/vendor/qrcode.js"></script>
+<script>{const P=[['','Todos os jogos'],['jogos/rota-do-acai/','Rota do Açaí'],['jogos/palavra/','Palavra do dia'],['jogos/sudoku/','Sudoku'],['jogos/caca-palavras/','Caça-palavras']],u=Intervalo.$('u'),l=Intervalo.$('l');
+u.value=CONFIG.url||new URL('../',location.href).href;
+const faz=()=>{l.textContent='';let b;try{b=new URL(u.value.endsWith('/')?u.value:u.value+'/')}catch{l.textContent='Digite um endereço completo, começando com https://';return}
+for(const[c,n]of P){const url=new URL(c,b).href,q=qrcode(0,'M');q.addData(url);q.make();const svg=q.createSvgTag({cellSize:10,margin:40,scalable:true}),d=document.createElement('div');d.innerHTML=svg+'<h2></h2><small></small><a class="btn">Baixar SVG</a>';d.querySelector('h2').textContent=n;d.querySelector('small').textContent=url;const a=d.querySelector('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download='qr-'+(c.split('/')[1]||'todos')+'.svg';l.append(d)}};
+u.oninput=faz;faz()}</script></body></html>

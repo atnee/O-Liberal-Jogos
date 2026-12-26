@@ -1,0 +1,24 @@
+{
+const I = Intervalo, $ = I.$, N = 11, sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), r = I.sorteio('caca' + I.numero);
+const [tema, lista] = TEMAS[(I.numero - 1) % TEMAS.length], PAL = lista.split(' '), DIR = [[1, 0], [0, 1], [1, 1], [1, -1]];
+function monta() { for (;;) { const g = Array(N * N).fill(''), pos = []; const ok = PAL.map((p, i) => [sem(p), i]).sort((a, b) => b[0].length - a[0].length).every(([p, i]) => {
+  for (let t = 0; t < 300; t++) { const [dx, dy] = DIR[Math.floor(r() * 4)], x = Math.floor(r() * N), y = Math.floor(r() * N), fx = x + dx * (p.length - 1), fy = y + dy * (p.length - 1); if (fx >= N || fy < 0 || fy >= N) continue; const c = [...p].map((_, k) => (y + dy * k) * N + x + dx * k); if (c.every((q, k) => !g[q] || g[q] === p[k])) { c.forEach((q, k) => g[q] = p[k]); pos[i] = c; return true; } } return false; });
+  if (ok) { const l = 'AAAEEEIOOUBCDFGLMNPRSTV'; return { g: g.map(c => c || l[Math.floor(r() * l.length)]), pos }; } } }
+const { g, pos } = monta(); let E = I.le('caca', {}); if (E.dia !== I.numero) E = { dia: I.numero, k: [], ini: 0, t: 0 };
+$('tm').textContent = tema; $('lt').innerHTML = g.map(c => `<i>${c}</i>`).join('');
+const xy = i => [i % N, i / N | 0], linha = (a, b, c = '') => { const [x, y] = xy(a), [u, v] = xy(b); return `<line class="${c}" x1="${x + .5}" y1="${y + .5}" x2="${u + .5}" y2="${v + .501}"/>`; };
+let de = null, ate = null; const fim = () => E.k.length === PAL.length, tempo = t => `${t / 60 | 0} min ${t % 60} s`;
+function pinta() { $('tr').innerHTML = E.k.map(i => linha(pos[i][0], pos[i].at(-1))).join('') + (de != null ? linha(de, ate, 's') : ''); }
+function listaPal() { $('ls').innerHTML = PAL.map((p, i) => `<li class="${E.k.includes(i) ? 'k' : ''}">${p}</li>`).join(''); $('ver').hidden = !fim(); }
+const casa = e => { const b = $('lt').getBoundingClientRect(), f = (v, a, t) => Math.max(0, Math.min(N - 1, Math.floor((v - a) / t * N))); return f(e.clientY, b.top, b.height) * N + f(e.clientX, b.left, b.width); };
+// prende o traço à direção reta mais próxima
+function reta(a, b) { const [x, y] = xy(a), [u, v] = xy(b), dx = u - x, dy = v - y, ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, sx = Math.round(Math.cos(ang)), sy = Math.round(Math.sin(ang)); let n = Math.max(Math.abs(dx), Math.abs(dy)); while (n && (x + sx * n < 0 || x + sx * n >= N || y + sy * n < 0 || y + sy * n >= N)) n--; return (y + sy * n) * N + x + sx * n; }
+function resultado() { I.fim({ jogo: 'caca-palavras', titulo: 'Achou todas!', texto: `Tema ${tema}, em ${tempo(E.t)}. Amanhã tem tema novo.`, partilha: `Caça-palavras nº ${I.numero}, tema ${tema}: achei as ${PAL.length} em ${tempo(E.t)}` }); }
+$('lt').onpointerdown = e => { if (fim()) return; try { $('lt').setPointerCapture(e.pointerId); } catch {} de = ate = casa(e); pinta(); };
+$('lt').onpointermove = e => { if (de != null) { ate = reta(de, casa(e)); pinta(); } };
+$('lt').onpointerup = () => { if (de == null) return; const i = pos.findIndex((c, k) => !E.k.includes(k) && ((c[0] === de && c.at(-1) === ate) || (c[0] === ate && c.at(-1) === de))); de = null;
+  if (i >= 0) { E.k.push(i); if (fim()) { I.registra('caca-palavras'); setTimeout(resultado, 500); } I.grava('caca', E); listaPal(); } pinta(); };
+$('lt').onpointercancel = () => { de = null; pinta(); };
+setInterval(() => { if (!fim() && !document.hidden && !document.querySelector('dialog[open]')) { E.t++; if (E.t % 5 === 0) I.grava('caca', E); } }, 1000);
+$('ver').onclick = resultado; $('aj').onclick = () => $('aju').showModal(); pinta(); listaPal();
+}

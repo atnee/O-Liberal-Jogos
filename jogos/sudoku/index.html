@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Sudoku do dia</title><meta name="description" content="Sudoku diário em três níveis.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../comum/base.css">
+</head><body>
+<style>
+.jogo{gap:12px}
+#nv{display:flex;gap:6px;background:var(--suave);padding:5px;border-radius:14px}#nv button{border:0;background:none;min-height:44px;padding:0 16px;border-radius:10px;font-weight:800}#nv [aria-pressed=true]{background:var(--menta);color:#2b0d2f}
+.inf{display:flex;justify-content:space-between;width:min(460px,100%);font-weight:800;color:var(--fraco);margin-bottom:-6px}
+#sd{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:min(460px,100%,62vh);border:3px solid var(--ink);border-radius:8px;overflow:hidden;touch-action:manipulation}
+#sd button{aspect-ratio:1;border:0;border-right:1px solid var(--linha);border-bottom:1px solid var(--linha);border-radius:0;background:var(--bg);padding:0;font-size:clamp(19px,5.6vw,26px);line-height:1;display:grid;place-items:center;color:light-dark(#0c6b52,#8be8d0);font-weight:800}
+#sd .f{color:var(--ink)}#sd .d{border-right:2.5px solid var(--ink)}#sd .b{border-bottom:2.5px solid var(--ink)}#sd .u{border-right:0}#sd .ub{border-bottom:0}
+#sd .z{background:var(--suave)}#sd .m{background:light-dark(#c9efe5,#24574b)}#sd .s{background:var(--sol);color:#2b0d2f}#sd .x{color:light-dark(#c4212f,#ff9a9a);text-decoration:underline}#sd .s.x{color:#a80f1d}
+#sd small{display:grid;grid-template-columns:repeat(3,1fr);width:92%;height:92%;font-size:clamp(9px,2.6vw,12px);place-items:center;line-height:1;color:var(--fraco)}#sd .s small{color:#2b0d2f}
+#nm{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;width:min(460px,100%)}#nm button{border:0;border-radius:10px;background:var(--roxo);color:#fff;height:54px;font:400 25px/1 "Lilita One",Impact,sans-serif;padding:0}#nm button:disabled{opacity:.25}
+.fer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(460px,100%)}.fer button{min-height:46px;border:0;border-radius:12px;background:var(--suave);font-weight:800}.fer [aria-pressed=true]{background:var(--menta);color:#2b0d2f}
+</style><header class="topo"><a href="../../" data-volta aria-label="Todos os jogos"><img src="../../favicon.svg" alt=""><span><b data-plataforma>Intervalo</b><small>Todos os jogos</small></span></a><button id="aj">Como jogar</button></header>
+<div class="jogo"><h1>Sudoku nº <span data-numero></span></h1><div id="nv"></div><div class="inf"><span id="er"></span><span id="tp"></span></div><div id="sd" aria-label="Grade do sudoku"></div><div id="nm"></div><div class="fer"><button id="an" aria-pressed="false">Anotar</button><button id="ap">Apagar</button><button id="df">Desfazer</button></div></div>
+<dialog id="aju"><h2>Como jogar</h2><p>Preencha a grade com números de 1 a 9, sem repetir na linha, na coluna nem no quadrado de 3 por 3. Use Anotar para marcar possibilidades. No teclado: setas, números e a tecla N para anotar.</p><button class="btn" onclick="this.closest('dialog').close()">Entendi</button></dialog>
+<script src="../../config.js"></script><script src="../../comum/base.js"></script><script src="gerador.js"></script><script src="jogo.js"></script></body></html>

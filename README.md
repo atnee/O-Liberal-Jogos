@@ -8,6 +8,9 @@ Site estático com jogos para os leitores, no celular e no computador. O nome "I
 | Palavra do dia | `/jogos/palavra/` | diária |
 | Sudoku, três níveis | `/jogos/sudoku/` | diária |
 | Caça-palavras temático | `/jogos/caca-palavras/` | diária |
+| Palavras cruzadas | `/jogos/cruzadas/` | diária |
+| Voo do Guará | `/jogos/voo-do-guara/` | livre |
+| Jogo da velha | `/jogos/jogo-da-velha/` | livre |
 
 A página `/divulgar/` gera os QR Codes para o impresso.
 
@@ -28,11 +31,13 @@ Depois, abra `http://localhost:8000`.
 - `comum/base.js`: data do desafio, sorteio do dia, sequência e compartilhamento.
 - `jogos/palavra/palavras.js`: palavras que podem ser sorteadas.
 - `jogos/caca-palavras/temas.js`: temas e palavras.
+- `jogos/cruzadas/banco.js`: palavras e dicas das cruzadas.
+- `jogos/voo-do-guara/jogo.js`: a constante `CFG` controla gravidade, velocidade e tamanho dos vãos.
 - `jogos/rota-do-acai/index.html`: a constante `CFG` controla meta, velocidade e duração do dia.
 
 ## Como os desafios diários funcionam
 
-O número da edição é contado a partir de `inicio`, em `config.js`, e serve de semente do sorteio. Assim, todos os leitores recebem o mesmo desafio sem precisar de servidor. Depois do lançamento, não mude `inicio` nem a lista de respostas: a ordem dos dias mudaria.
+O número da edição é contado a partir de `inicio`, em `config.js`, e serve de semente do sorteio. Assim, todos os leitores recebem o mesmo desafio sem precisar de servidor. Depois do lançamento, não mude `inicio` nem as listas de palavras: a ordem dos dias mudaria.
 
 ## Limitações atuais
 

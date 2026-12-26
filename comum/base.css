@@ -1,5 +1,5 @@
 /* Base visual da plataforma */
-:root{color-scheme:light dark;--roxo:#3d1140;--sol:#ffd23f;--coral:#ff7d6b;--menta:#74d3bd;
+:root{color-scheme:light dark;--roxo:#3d1140;--sol:#ffd23f;--coral:#ff7d6b;--menta:#74d3bd;--lilas:#cfb0f2;--ceu:#93d4ef;--laranja:#ffb25c;
 --bg:light-dark(#fff,#1c0a20);--ink:light-dark(#2b0d2f,#fbeffc);--suave:light-dark(#f3ebf4,#321638);--linha:light-dark(#cdb9d0,#5c3a63);--fraco:light-dark(#6b4a70,#cdb3d1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}

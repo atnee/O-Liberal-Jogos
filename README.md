@@ -33,7 +33,7 @@ Depois, abra `http://localhost:8000`.
 - `jogos/caca-palavras/temas.js`: temas e palavras.
 - `jogos/cruzadas/banco.js`: palavras e dicas das cruzadas.
 - `jogos/voo-do-guara/jogo.js`: a constante `CFG` controla gravidade, velocidade e tamanho dos vãos.
-- `jogos/rota-do-acai/index.html`: a constante `CFG` controla meta, velocidade, duração do dia, distância entre as fileiras de carros, curvas e subidas. As imagens do Buggy e dos céus ficam na pasta `img`.
+- `jogos/rota-do-acai/index.html`: a constante `CFG` controla meta, velocidade, duração do dia, distância entre as fileiras de carros, curvas e subidas. As regras e a colisão também ficam nele. `cena3d.js` desenha a pista, o cenário, as luzes e as partículas; `veiculos3d.js` tem os modelos do Buggy e do trânsito, com o tamanho de cada um. As imagens dos céus ficam na pasta `img`.
 
 ## Como os desafios diários funcionam
 
@@ -54,9 +54,9 @@ O número da edição é contado a partir de `inicio`, em `config.js`, e serve d
 
 A pasta `ferramentas/ceu` tem o gerador das nuvens (C e Python). Ele não é usado pelo site: serve só para refazer as imagens com outra luz ou quantidade de nuvens.
 
-## Como os veículos foram gerados
+## Biblioteca 3D da Rota do Açaí
 
-A pasta `ferramentas/veiculos` tem os modelos 3D (three.js) do Buggy e do trânsito e o script que os renderiza com a mesma câmera da pista. O site usa só as imagens prontas em `jogos/rota-do-acai/img`. Para refazer: `npm i three@0.170.0`, um servidor local na porta 8124 e `python3 atlas.py`.
+A Rota do Açaí usa uma versão enxuta da biblioteca three.js (licença MIT), em `comum/vendor/three-rota.js`. Para refazer, em uma pasta temporária: `npm i three@0.170.0 esbuild`, copie `ferramentas/three/entrada.js` e rode `npx esbuild entrada.js --bundle --minify --format=iife --global-name=THREE --outfile=three-rota.js`.
 
 ## Marca
 

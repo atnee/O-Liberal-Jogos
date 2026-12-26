@@ -23,6 +23,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #meta{flex:1}
 #bar{height:8px;border-radius:4px;background:#ffffff30;margin-top:5px;overflow:hidden}
 #bar i{display:block;height:100%;width:100%;background:var(--sol);transform-origin:left;transform:scaleX(0)}
+.met{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#0a2c6be0;border-radius:10px;padding:4px 12px;font-size:15px;line-height:1.2;white-space:nowrap}
+@media(min-width:600px){#meta{position:relative}.met{top:8px;left:auto;right:12px;transform:none;background:none;padding:0}}
 #hud button{pointer-events:auto;width:48px;min-height:48px;padding:0;border-radius:14px;background:#0a2c6be0;color:var(--creme);box-shadow:none;display:grid;place-items:center}
 #hud svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #msg{position:fixed;z-index:2;top:21%;left:16px;right:16px;text-align:center;font:400 clamp(26px,7vw,44px)/1.05 "Lilita One",Impact,sans-serif;-webkit-text-stroke:6px var(--azul);paint-order:stroke fill;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -36,13 +38,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #cx .b{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #cop{background:var(--creme);box-shadow:0 5px 0 #b9a779}
 #vt{display:inline-block;padding:14px 14px 0;color:var(--creme)}
+@media(max-width:400px){#cx .n b{font-size:26px}}
 @media(max-height:480px){#lb{display:none}#tela{padding-top:12px;padding-bottom:12px}#tela h1{font-size:44px}#cx{max-width:620px;padding:12px 18px 16px}#cx p{margin-bottom:8px}}
 #aviso{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--creme);color:var(--azul);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;z-index:9}
 </style></head><body>
 <canvas id="c" aria-hidden="true"></canvas><canvas id="c3" aria-label="Pista do jogo"></canvas>
 <div id="hud" hidden>
  <div class="p"><small id="dia">Dia 1</small><b id="fase">Manhã</b></div>
- <div class="p" id="meta"><small id="mt">Faltam</small><b id="falta">40</b><div id="bar"><i id="bi"></i></div></div>
+ <div class="p" id="meta"><small id="mt">Faltam</small><b id="falta">40</b><span class="met" id="met">0 m</span><div id="bar"><i id="bi"></i></div></div>
  <div class="p"><small>km/h</small><b id="vel">0</b></div>
  <button id="som" aria-label="Ligar ou desligar o som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button>
  <button id="pau" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -52,7 +55,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
 </div>
 <script src="../../config.js?v=7c10a2d0"></script><script src="../../comum/base.js?v=fb5934da"></script>
-<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=b9b32c39"></script>
+<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=dae37741"></script>
 <script>
 // ===== Ajustes fáceis de mudar =====
 const CFG={duracaoDia:90,metaInicial:40,metaPorDia:9,metaMax:78,velMax:205,velPorDia:5,
@@ -156,7 +159,8 @@ for(let i=0;i<S.filas.length;i++){const a=S.filas[i],b=S.filas[i+1];a.freia=0;if
  S.bate-=dt;S.raspa-=dt;S.tremor=Math.max(0,S.tremor-dt);
  if(modo=='jogo'){
   S.t+=dt/CFG.duracaoDia;
-  if(S.t>=1){if(!S.ok)return fim();S.t=0;S.dia++;S.feitos=0;S.ok=false;S.meta=Math.min(CFG.metaMax,CFG.metaInicial+CFG.metaPorDia*(S.dia-1));S.fase=0;fala(`Dia ${S.dia}: ultrapasse ${S.meta}`,2.4)}
+  if(rec0.m&&!S.passou&&S.pos>rec0.m){S.passou=true;fala('Recorde de distância!',1.8);bip(740,.12)}
+  if(S.t>=1){S.t=1;return S.ok?fimDoDia():fim()}
  }
 }
 
@@ -192,15 +196,27 @@ function ruido(){if(!A||mudo)return;const n=A.sampleRate*.35,b=A.createBuffer(1,
 // ===== Telas
 let mt=0;function fala(t,s){$('msg').textContent=t;$('msg').style.opacity=1;mt=s}
 const br=n=>Math.round(n).toLocaleString('pt-BR'),jeito=toque?'Segure o lado esquerdo ou direito da tela para virar. Os dois lados juntos freiam.':'Setas ou A e D para virar. Seta para baixo freia. P pausa.';
-function abre(t,x,b,n,h=''){$('lb').src=Intervalo.rosto(h);$('lb').className=h;$('tela').hidden=false;$('tit').innerHTML=t;$('txt').textContent=x;$('ir').textContent=b;$('num').hidden=!n;$('num').innerHTML=n||'';$('cop').hidden=!n;$('cop').textContent='Compartilhar';$('hud').hidden=true;mt=0;$('msg').style.opacity=0;if(modo!='menu')$('ir').focus({preventScroll:true})}
-function menu(){modo='menu';abre('Rota<br>do Açaí',`Ultrapasse ${CFG.metaInicial} veículos antes de o dia acabar. ${jeito}${best?' Seu recorde: '+br(best)+' pontos.':''}`,'Pegar a estrada')}
-function comeca(){som();A&&A.resume();if(modo!='pausa'){novo();fala(`Dia 1: ultrapasse ${S.meta}`,2.2)}ptr.clear();for(const k in tec)tec[k]=0;modo='jogo';$('tela').hidden=true;$('hud').hidden=false;$('ir').blur()}
+function abre(t,x,b,n,h=''){$('lb').src=Intervalo.rosto(h);$('lb').className=h;$('tela').hidden=false;$('tit').innerHTML=t;$('txt').textContent=x;$('ir').textContent=b;$('num').hidden=!n;$('num').innerHTML=n||'';$('cop').hidden=!n;$('cop').textContent='Compartilhar';$('hud').hidden=true;mt=0;aberta=performance.now();$('msg').style.opacity=0;if(modo!='menu')$('ir').focus({preventScroll:true})}
+// Recorde: dias completos e metros percorridos (REC) e pontos (best). rec0 guarda como estava antes desta corrida.
+let REC=Intervalo.le('rota-recorde',{dias:0,m:0}),rec0={...REC,p:best},aberta=0;
+const dias=n=>Intervalo.plural(n,'dia completo','dias completos'),recorde=()=>`Seu recorde: ${REC.dias?dias(REC.dias)+' e ':''}${br(REC.m)} metros.`;
+const metaDo=d=>Math.min(CFG.metaMax,CFG.metaInicial+CFG.metaPorDia*(d-1));
+const numeros=n=>n.map(([v,t])=>`<span><b>${v}</b>${t}</span>`).join('');
+function guarda(d){Intervalo.registra('rota-do-acai');const m=Math.round(S.pos);REC={dias:Math.max(REC.dias,d),m:Math.max(REC.m,m)};Intervalo.grava('rota-recorde',REC);if(S.pontos>best){best=S.pontos;try{localStorage.setItem('rota-acai-recorde',best)}catch(e){}}
+ return d>rec0.dias?'Novo recorde de dias!':m>rec0.m?'Novo recorde de distância!':S.pontos>rec0.p?'Novo recorde de pontos!':''}
+function fimDoDia(){modo='dia';const r=guarda(S.dia);bip(660,.12);setTimeout(()=>bip(880,.2),120);
+ abre(`Dia ${S.dia}<br>completo!`,`${r?r+' ':''}Amanhã a meta é passar ${metaDo(S.dia+1)} veículos. Vamos?`,`Seguir para o dia ${S.dia+1}`,numeros([[S.feitos,'ultrapassados'],[br(S.pos),'metros'],[br(S.pontos),'pontos']]),'festa');$('cop').textContent='Encerrar corrida'}
+function segue(){S.t=0;S.dia++;S.feitos=0;S.ok=false;S.meta=metaDo(S.dia);S.fase=0;S.bate=S.raspa=S.tremor=0;S.v=Math.min(S.v,110);fala(`Dia ${S.dia}: ultrapasse ${S.meta}`,2.4)}
+// quem ainda está com o dedo na tela para virar não aperta o botão sem querer
+const cedo=()=>(modo=='dia'||modo=='fim')&&performance.now()-aberta<600;
+function menu(){modo='menu';abre('Rota<br>do Açaí',`Ultrapasse ${CFG.metaInicial} veículos antes de o dia acabar. ${jeito}${REC.m?' '+recorde():''}`,'Pegar a estrada')}
+function comeca(){if(cedo())return;som();A&&A.resume();if(modo=='dia')segue();else if(modo!='pausa'){novo();rec0={...REC,p:best};fala(`Dia 1: ultrapasse ${S.meta}`,2.2)}ptr.clear();for(const k in tec)tec[k]=0;modo='jogo';$('tela').hidden=true;$('hud').hidden=false;$('ir').blur()}
 function pausa(){if(modo!='jogo')return;modo='pausa';abre('Pausa',jeito,'Continuar',0,'pensando')}
-function fim(){modo='fim';Intervalo.registra('rota-do-acai');const rec=S.pontos>best;if(rec){best=S.pontos;try{localStorage.setItem('rota-acai-recorde',best)}catch(e){}}
- abre('Fim<br>do dia',`Faltaram ${S.meta-S.feitos} para a meta do dia ${S.dia}. ${rec?'Novo recorde!':'Seu recorde: '+br(best)+' pontos.'}`,'Jogar de novo',`<span><b>${br(S.pontos)}</b>pontos</span><span><b>${S.total}</b>ultrapassados</span><span><b>${(S.pos/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})}</b>km</span>`,rec?'festa':'triste')}
+function fim(){modo='fim';const d=S.dia-(S.ok?0:1),r=guarda(d);
+ abre(S.ok?'Boa<br>corrida!':'Fim<br>da rota',`${S.ok?`Você ultrapassou ${S.total} veículos.`:`Faltaram ${S.meta-S.feitos} para a meta do dia ${S.dia}.`} ${r||recorde()}`,'Jogar de novo',numeros([[d,d==1?'dia completo':'dias completos'],[br(S.pos),'metros'],[br(S.pontos),'pontos']]),r||S.ok?'festa':'triste')}
 $('ir').onclick=comeca;$('pau').onclick=pausa;
 $('som').onclick=()=>{mudo=!mudo;$('onda').style.display=mudo?'none':'';$('som').blur()};
-$('cop').onclick=()=>Intervalo.compartilha(`Fiz ${br(S.pontos)} pontos na Rota do Açaí e cheguei ao dia ${S.dia}. Consegue mais?`,'rota-do-acai');
+$('cop').onclick=()=>{if(cedo())return;if(modo=='dia')return fim();const d=S.dia-(S.ok?0:1);Intervalo.compartilha(`Percorri ${br(S.pos)} metros${d?` e completei ${Intervalo.plural(d,'dia','dias')}`:''} na Rota do Açaí. Consegue ir mais longe?`,'rota-do-acai')};
 const MAP={ArrowLeft:'e',a:'e',A:'e',ArrowRight:'d',d:'d',D:'d',ArrowDown:'f',s:'f',S:'f'};
 addEventListener('keydown',e=>{if(modo=='menu'&&!$('ir').disabled&&(e.key=='Enter'||e.key==' ')&&document.activeElement.tagName!='BUTTON'){e.preventDefault();return comeca()}if(MAP[e.key]){tec[MAP[e.key]]=1;if(modo=='jogo')e.preventDefault()}if(/^(p|P|Escape)$/.test(e.key))modo=='pausa'?comeca():pausa()});
 addEventListener('keyup',e=>{if(MAP[e.key])tec[MAP[e.key]]=0});
@@ -214,7 +230,7 @@ let nit=1.75;function tam(){const d=Math.min(devicePixelRatio||1,nit);W=innerWid
 let tem3d=true;try{Cena.inicia(c3)}catch(e){console.error(e);tem3d=false}
 addEventListener('resize',tam);tam();
 const hud={};const poe=(i,v)=>{if(hud[i]!==v){hud[i]=v;$(i).textContent=v}};
-function painel(){poe('dia','Dia '+S.dia);poe('fase',E.nome);poe('mt',S.ok?'Bônus':'Faltam');poe('falta',S.ok?'+'+(S.feitos-S.meta<0?0:S.feitos-S.meta):S.meta-S.feitos);poe('vel',Math.round(S.v/5)*5);$('bi').style.transform=`scaleX(${cl(S.t,0,1)})`}
+function painel(){poe('dia','Dia '+S.dia);poe('fase',E.nome);poe('mt',S.ok?'Bônus':'Faltam');poe('falta',S.ok?'+'+(S.feitos-S.meta<0?0:S.feitos-S.meta):S.meta-S.feitos);poe('met',br(S.pos)+' m');poe('vel',Math.round(S.v/5)*5);$('bi').style.transform=`scaleX(${cl(S.t,0,1)})`}
 let ult=0,sua=1/60,soma=0,cont=0;
 function quadro(ms){const bruto=Math.min(.05,(ms-ult)/1000||0);ult=ms;sua+=(bruto-sua)*.25;const dt=Math.abs(bruto-sua)<.012?sua:bruto; // passo suavizado: movimento uniforme
  // se o aparelho não acompanha, baixa a nitidez em vez de travar
@@ -222,6 +238,6 @@ function quadro(ms){const bruto=Math.min(.05,(ms-ult)/1000||0);ult=ms;sua+=(brut
  ambiente(modo=='menu'?.62:S.t);
  if(modo=='jogo'||modo=='menu'){dirige(dt);if(modo=='jogo'&&E.i!=S.fase){if(S.fase>=0&&E.i)fala(['','Meio-dia','Chuva! Pista lisa','Pôr do sol','Noite: olho nas lanternas','Neblina na pista'][E.i],1.6);S.fase=E.i}}
  if(mt>0&&(mt-=dt)<=0)$('msg').style.opacity=0;
- desenha(ms/1000,modo=='pausa'?0:dt);if(modo=='jogo')painel();motor();requestAnimationFrame(quadro)}
+ desenha(ms/1000,modo=='jogo'||modo=='menu'?dt:0);if(modo=='jogo')painel();motor();requestAnimationFrame(quadro)}
 menu();$('ir').disabled=true;pronto.then(()=>{if(!tem3d){$('txt').textContent='Este navegador não consegue mostrar a pista em 3D. Tente atualizar o navegador ou abrir em outro aparelho.';return}ambiente(.62);desenha(0);Cena.aquece();$('ir').disabled=false});requestAnimationFrame(quadro);
 </script></body></html>

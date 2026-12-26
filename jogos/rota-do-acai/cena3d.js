@@ -168,5 +168,5 @@ function cenario(){for(const k in INST)INST[k].o.count=0;const pos=S.pos,ini=d=>
  for(let i=ini(16),e=i+12;i<e;i++)for(const l of[-1,1]){const d=i*16-pos,q=em(d);poe3('baliza',q.x+l*MP*1.13,q.y,-d,1)}
  for(const k in INST){const o=INST[k];o.o.instanceMatrix.needsUpdate=true;o.f.needsUpdate=true}}
 function desenha(tm,dt){if(!pronta)return;relog=tm;if(!calmo)uT.value=tm;tracado();const base=Math.floor(i00/12)*12;estica(grama,0,24,base);estica(pista,1,48,base);ambienteLuz();cenario();transito(dt);buggy(tm,dt);particulas(dt);chove(tm);
- const t=calmo||modo=='pausa'?0:S.tremor;cam.position.set((Math.random()-.5)*t*.35,cam.h+(Math.random()-.5)*t*.35,0);R.render(cena,cam)}
+ const t=calmo||modo!='jogo'?0:S.tremor;cam.position.set((Math.random()-.5)*t*.35,cam.h+(Math.random()-.5)*t*.35,0);R.render(cena,cam)}
 return{inicia,aquece,tamanho,desenha,info:()=>R.info,get pronta(){return pronta}}})();

@@ -1,42 +1,43 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<link rel="icon" href="../../favicon.svg">
+<link rel="icon" href="../../favicon.png">
 <title>Rota do Açaí</title>
 <meta name="description" content="Dirija o Buggy da Equipe Açaí e ultrapasse a meta de veículos antes de o dia acabar.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d4a3a">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--roxo:#3d1140;--creme:#fff6dc;--sol:#ffd23f;--mata:#0d4a3a}
+:root{color-scheme:light;--azul:#0a2c6b;--creme:#fff6dc;--sol:#ffd23f;--mata:#0d4a3a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--mata);color:var(--creme);font:700 16px/1.45 Nunito,system-ui,sans-serif}
 body{user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-button{font:400 20px/1 "Lilita One",Impact,sans-serif;min-height:52px;padding:0 28px;border:0;border-radius:14px;background:var(--sol);color:var(--roxo);cursor:pointer;box-shadow:0 5px 0 #b87d12}
+button{font:400 20px/1 "Lilita One",Impact,sans-serif;min-height:52px;padding:0 28px;border:0;border-radius:14px;background:var(--sol);color:var(--azul);cursor:pointer;box-shadow:0 5px 0 #b87d12}
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #b87d12}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 [hidden]{display:none!important}
 #hud{position:fixed;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:760px;margin:auto;display:flex;gap:8px;align-items:stretch;pointer-events:none}
-.p{background:#3d1140e0;border-radius:14px;padding:7px 12px;line-height:1.1}
+.p{background:#0a2c6be0;border-radius:14px;padding:7px 12px;line-height:1.1}
 .p small{display:block;font-size:13px}
 .p b{font:400 22px/1.1 "Lilita One",Impact,sans-serif;white-space:nowrap}
 #meta{flex:1}
 #bar{height:8px;border-radius:4px;background:#ffffff30;margin-top:5px;overflow:hidden}
 #bar i{display:block;height:100%;width:100%;background:var(--sol);transform-origin:left;transform:scaleX(0)}
-#hud button{pointer-events:auto;width:48px;min-height:48px;padding:0;border-radius:14px;background:#3d1140e0;color:var(--creme);box-shadow:none;display:grid;place-items:center}
+#hud button{pointer-events:auto;width:48px;min-height:48px;padding:0;border-radius:14px;background:#0a2c6be0;color:var(--creme);box-shadow:none;display:grid;place-items:center}
 #hud svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#msg{position:fixed;z-index:2;top:21%;left:16px;right:16px;text-align:center;font:400 clamp(26px,7vw,44px)/1.05 "Lilita One",Impact,sans-serif;-webkit-text-stroke:6px var(--roxo);paint-order:stroke fill;opacity:0;transition:opacity .25s;pointer-events:none}
+#msg{position:fixed;z-index:2;top:21%;left:16px;right:16px;text-align:center;font:400 clamp(26px,7vw,44px)/1.05 "Lilita One",Impact,sans-serif;-webkit-text-stroke:6px var(--azul);paint-order:stroke fill;opacity:0;transition:opacity .25s;pointer-events:none}
 #tela{position:fixed;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(7vh + env(safe-area-inset-top,0px)) 20px calc(26px + env(safe-area-inset-bottom,0px))}
-#tela h1{margin:0;font:400 clamp(46px,14vw,104px)/.92 "Lilita One",Impact,sans-serif;color:var(--creme);-webkit-text-stroke:12px var(--roxo);paint-order:stroke fill}
-#cx{background:#3d1140f0;border-radius:22px;padding:18px 20px 22px;width:100%;max-width:440px}
+#tela h1{margin:0;font:400 clamp(46px,14vw,104px)/.92 "Lilita One",Impact,sans-serif;color:var(--creme);-webkit-text-stroke:12px var(--azul);paint-order:stroke fill}
+#cx{background:#0a2c6bf0;border-radius:22px;padding:18px 20px 22px;width:100%;max-width:440px}
 #cx p{margin:0 0 14px}
+#lb{width:92px;height:auto;display:block;margin:-74px auto 8px}
 #cx .n{display:flex;justify-content:space-around;margin:0 0 14px}
 #cx .n b{display:block;font:400 32px/1.1 "Lilita One",Impact,sans-serif;color:var(--sol)}
 #cx .b{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #cop{background:var(--creme);box-shadow:0 5px 0 #b9a779}
 #vt{display:inline-block;padding:14px 14px 0;color:var(--creme)}
-@media(max-height:480px){#tela{padding-top:12px;padding-bottom:12px}#tela h1{font-size:44px}#cx{max-width:620px;padding:12px 18px 16px}#cx p{margin-bottom:8px}}
-#aviso{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--creme);color:var(--roxo);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;z-index:9}
+@media(max-height:480px){#lb{display:none}#tela{padding-top:12px;padding-bottom:12px}#tela h1{font-size:44px}#cx{max-width:620px;padding:12px 18px 16px}#cx p{margin-bottom:8px}}
+#aviso{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--creme);color:var(--azul);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;z-index:9}
 </style></head><body>
 <canvas id="c" aria-label="Pista do jogo"></canvas>
 <div id="hud" hidden>
@@ -48,7 +49,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </div>
 <div id="msg" role="status"></div>
 <div id="tela"><h1 id="tit">Rota<br>do Açaí</h1>
- <div id="cx"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
+ <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
 </div>
 <script src="../../config.js"></script><script src="../../comum/base.js"></script>
 <script src="img/veiculos.js"></script>
@@ -112,6 +113,12 @@ const moita=sprite(120,60,x=>{for(const[a,b,c,d,e]of[[30,42,30,20,'#0f6d40'],[88
 const barraca=sprite(150,130,x=>{rr(x,'#6d4526',14,40,7,90,1);rr(x,'#6d4526',129,40,7,90,1);rr(x,'#a86a35',10,82,130,42,3);rr(x,'#c98a45',6,76,138,9,3);for(let i=0;i<4;i++)el(x,i%2?'#3a1048':'#ff8a2b',34+i*27,72,11,9);for(let i=0;i<6;i++)poly(x,i%2?'#fff6dc':'#e5203a',[[14+i*20.4,14],[34+i*20.4,14],[27+(i+.6)*20.4-14,46],[4+i*23.6,46]]);x.fillStyle='#fff6dc';x.font='900 20px "Lilita One",Impact,sans-serif';x.textAlign='center';x.fillText('TAPIOCA',75,111)});
 const curvaPl=sprite(60,100,x=>{rr(x,'#8a8f94',27,46,6,54,1);x.save();x.translate(30,28);x.rotate(Math.PI/4);rr(x,'#22162a',-20,-20,40,40,5);rr(x,'#ffc72e',-17,-17,34,34,4);x.restore();x.strokeStyle='#22162a';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(26,40);x.quadraticCurveTo(24,26,36,20);x.stroke()});
 const poste=sprite(90,240,x=>{rr(x,'#8b949a',10,8,7,232,2);rr(x,'#c3cbd0',10,8,2.5,232,1);rr(x,'#8b949a',10,8,62,5,2);rr(x,'#dfe6ea',52,10,30,7,3);rr(x,'#fff3b8',56,16,22,3.5,1)}),posteE=sprite(90,240,x=>{x.translate(90,0);x.scale(-1,1);rr(x,'#8b949a',10,8,7,232,2);rr(x,'#c3cbd0',10,8,2.5,232,1);rr(x,'#8b949a',10,8,62,5,2);rr(x,'#dfe6ea',52,10,30,7,3);rr(x,'#fff3b8',56,16,22,3.5,1)});
+// outdoors do jornal: o desenho entra quando as imagens da marca chegam
+const marca=n=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='../../comum/marca/'+n});
+const outdoor=(cor,pinta)=>{const base=x=>{for(const a of[40,190]){rr(x,'#6d7780',a,96,10,84,1);rr(x,'#98a3ac',a,96,4,84,1)}rr(x,'#22314d',2,2,236,106,4);rr(x,cor,7,7,226,96,2)},s=sprite(240,180,base);
+ Promise.all(['oliberal.png','80anos.png','libbot.webp'].map(marca)).then(m=>{if(m.every(Boolean)){const n=sprite(240,180,x=>{base(x);x.imageSmoothingQuality='high';pinta(x,...m)});s.a=n.a;s.b=n.b}});return s};
+const OUT=[outdoor('#ffd23f',(x,l,a,b)=>{x.drawImage(b,128,9,102,93.3);x.drawImage(l,14,26,112,13);x.fillStyle='#013a82';x.font='400 21px "Lilita One",Impact,sans-serif';x.textAlign='center';x.fillText('Bora jogar?',70,72)}),
+ outdoor('#ffffff',(x,l,a,b)=>{x.drawImage(l,18,18,204,23.7);x.drawImage(a,84,47,72,53.6)})];
 const baliza=sprite(14,50,x=>{rr(x,'#f4f1e6',3,2,8,48,2);rr(x,'#e5203a',3,8,8,9,1);rr(x,'#22162a',3,17,8,3,0)});
 const DEC=[[palma(3,1),.62],[moita,.5],[samauma,1.15],[palma(2,5),.58],[moita,.55],[barraca,.62],[palma(3,9),.7],[curvaPl,.22]];
 
@@ -226,6 +233,7 @@ function desenha(tm){
  const L=[];const o0=Math.ceil((S.pos-4)/9);
  for(let i=o0;i<o0+38;i++){const h=hash(i),d=DEC[Math.floor(h*DEC.length)],l=i&1?1:-1;L.push({z:i*9-S.pos,d,x:l*(1.42+d[1]*.5+hash(i+.5)*1.2)})}
  const po=Math.ceil((S.pos-4)/40);for(let i=po;i<po+9;i++)L.push(i&1?{z:i*40-S.pos,d:[posteE,.42],x:1.2,dx:-.36,lz:-1}:{z:i*40-S.pos,d:[poste,.42],x:-1.2,dx:.36,lz:1});
+ const od=Math.ceil((S.pos-4)/130);for(let i=od;i<od+3;i++)L.push({z:i*130-S.pos,d:[OUT[i&1],1],x:(i>>1&1?1:-1)*1.95});
  const ba=Math.ceil((S.pos-4)/16);for(let i=ba;i<ba+10;i++)for(const l of[-1,1])L.push({z:i*16-S.pos,d:[baliza,.035],m:150,x:l*1.13});
  for(const c of S.carros)L.push(c);if(modo!='menu')L.push({z:0,eu:1});
  L.sort((a,b)=>b.z-a.z);let n=0,j=ND-2,nevoa=false;if((i0+j)&1)j--;

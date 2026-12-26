@@ -1,6 +1,6 @@
-# Plataforma de jogos do jornal
+# Jogos O Liberal
 
-Site estático com jogos para os leitores, no celular e no computador. O nome "Intervalo" é provisório.
+Site estático com jogos para os leitores de O Liberal, no celular e no computador, apresentado pelo mascote LibBot.
 
 | Jogo | Endereço | Renovação |
 | --- | --- | --- |
@@ -57,3 +57,7 @@ A pasta `ferramentas/ceu` tem o gerador das nuvens (C e Python). Ele não é usa
 ## Como os veículos foram gerados
 
 A pasta `ferramentas/veiculos` tem os modelos 3D (three.js) do Buggy e do trânsito e o script que os renderiza com a mesma câmera da pista. O site usa só as imagens prontas em `jogos/rota-do-acai/img`. Para refazer: `npm i three@0.170.0`, um servidor local na porta 8124 e `python3 atlas.py`.
+
+## Marca
+
+As logos e o LibBot ficam em `comum/marca` e pertencem ao Grupo O Liberal. O azul da marca é `#013a82`. As falas do LibBot na página inicial estão no fim de `index.html`, na lista `falas`.

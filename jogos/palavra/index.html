@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Palavra do dia</title><meta name="description" content="Descubra a palavra de cinco letras em seis tentativas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="../../favicon.svg">
+<link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../comum/base.css">
 </head><body>
@@ -10,10 +10,10 @@
 .jogo{gap:12px;padding-bottom:12px}
 #gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(330px,100%,45vh)}
 #gr i{aspect-ratio:1;display:grid;place-items:center;font:400 clamp(24px,8vw,32px)/1 "Lilita One",Impact,sans-serif;border:2px solid var(--linha);border-radius:10px;text-transform:uppercase}
-#gr i.c{border-color:var(--ink)}#gr i.v,#tc .v{background:#157a5c;border-color:#157a5c;color:#fff}#gr i.a,#tc .a{background:#a3410f;border-color:#a3410f;color:#fff}#gr i.n{background:#6d5a70;border-color:#6d5a70;color:#fff}
+#gr i.c{border-color:var(--ink)}#gr i.v,#tc .v{background:#157a5c;border-color:#157a5c;color:#fff}#gr i.a,#tc .a{background:#a3410f;border-color:#a3410f;color:#fff}#gr i.n{background:#5d6b82;border-color:#5d6b82;color:#fff}
 #tc{width:100%;max-width:520px;margin-top:auto;display:grid;gap:6px;touch-action:manipulation}#tc div{display:flex;gap:5px;justify-content:center}
 #tc button{flex:1;max-width:48px;height:52px;padding:0;border:0;border-radius:9px;background:var(--suave);font-weight:800;font-size:17px;text-transform:uppercase}#tc .g{flex:1.7;max-width:82px;font-size:13px;text-transform:none}#tc .n{opacity:.38}
-</style><header class="topo"><a href="../../" data-volta aria-label="Todos os jogos"><img src="../../favicon.svg" alt=""><span><b data-plataforma>Intervalo</b><small>Todos os jogos</small></span></a><button id="aj">Como jogar</button></header>
+</style><header class="topo"><a href="../../" data-volta aria-label="Todos os jogos de O Liberal"><img class="lg" src="../../comum/marca/oliberal.png" alt="O Liberal"><b data-plataforma>Jogos</b></a><button id="aj">Como jogar</button></header>
 <div class="jogo"><h1>Palavra do dia</h1><p class="sub">Desafio nº <span data-numero></span></p><div id="gr" aria-label="Tentativas"></div><button class="btn" id="ver" hidden>Ver resultado</button><div id="tc"></div></div>
 <dialog id="aju"><h2>Como jogar</h2><p>Descubra a palavra de cinco letras em seis tentativas. Não precisa digitar acentos.</p><p><b style="background:#157a5c;color:#fff;padding:2px 8px;border-radius:6px">Verde</b> letra no lugar certo.<br><b style="background:#a3410f;color:#fff;padding:2px 8px;border-radius:6px;display:inline-block;margin-top:8px">Laranja</b> letra existe, em outro lugar.</p><button class="btn" onclick="this.closest('dialog').close()">Entendi</button></dialog>
 <script src="../../config.js"></script><script src="../../comum/base.js"></script><script src="palavras.js"></script><script src="jogo.js"></script></body></html>

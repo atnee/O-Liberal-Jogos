@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Palavras cruzadas</title><meta name="description" content="Uma cruzada nova por dia, com dicas da região.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="../../favicon.svg">
+<link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../comum/base.css">
 </head><body>
@@ -14,13 +14,13 @@
 #gd{display:grid;gap:2px;width:min(440px,100%,52vh);margin:auto;touch-action:manipulation}
 #gd button{position:relative;aspect-ratio:1;border:0;border-radius:5px;padding:0;background:var(--suave);font:400 clamp(17px,5vw,25px)/1 "Lilita One",Impact,sans-serif;display:grid;place-items:center;text-transform:uppercase;box-shadow:inset 0 0 0 1.5px var(--linha)}
 #gd small{position:absolute;left:3px;top:2px;font:800 clamp(9px,2.4vw,11px)/1 Nunito,sans-serif}
-#gd .p{background:#d9c1f5;color:#2b0d2f}#gd .s{background:var(--sol);color:#2b0d2f}#gd .r{color:#c4212f;text-decoration:line-through}#gd .ok{background:var(--menta);color:#2b0d2f}
-#dica{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;background:var(--roxo);color:#fff;border-radius:14px;min-height:58px}#dica button{border:0;background:none;height:58px;font-size:26px;padding:0}#dt{text-align:center;line-height:1.25;padding:6px 0;font-weight:800;font-size:16px}
+#gd .p{background:#bcd6ff;color:#0b1f45}#gd .s{background:var(--sol);color:#0b1f45}#gd .r{color:#c4212f;text-decoration:line-through}#gd .ok{background:var(--menta);color:#0b1f45}
+#dica{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;background:var(--azul);color:#fff;border-radius:14px;min-height:58px}#dica button{border:0;background:none;height:58px;font-size:26px;padding:0}#dt{text-align:center;line-height:1.25;padding:6px 0;font-weight:800;font-size:16px}
 #tc{display:grid;gap:6px;touch-action:manipulation}#tc div{display:flex;gap:5px;justify-content:center}#tc button{flex:1;max-width:48px;height:46px;padding:0;border:0;border-radius:9px;background:var(--suave);font-weight:800;font-size:17px;text-transform:uppercase}#tc .g{flex:1.7;max-width:82px;font-size:13px;text-transform:none}
 .fer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fer button{min-height:46px;border:0;border-radius:12px;background:var(--suave);font-weight:800}
-#ls{width:min(500px,100%)}#ls h2{font-size:22px;margin:10px 0 2px}#ls button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;line-height:1.3;font-size:16px}#ls .k{background:#d9c1f5;color:#2b0d2f}#ls .t{text-decoration:line-through;opacity:.6}
+#ls{width:min(500px,100%)}#ls h2{font-size:22px;margin:10px 0 2px}#ls button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;line-height:1.3;font-size:16px}#ls .k{background:#bcd6ff;color:#0b1f45}#ls .t{text-decoration:line-through;opacity:.6}
 @media(min-width:900px){#area{grid-template-columns:500px minmax(0,1fr);align-items:start;gap:32px}#gd{width:min(440px,56vh)}#ls{width:100%}}
-</style><header class="topo"><a href="../../" data-volta aria-label="Todos os jogos"><img src="../../favicon.svg" alt=""><span><b data-plataforma>Intervalo</b><small>Todos os jogos</small></span></a><button id="aj">Como jogar</button></header>
+</style><header class="topo"><a href="../../" data-volta aria-label="Todos os jogos de O Liberal"><img class="lg" src="../../comum/marca/oliberal.png" alt="O Liberal"><b data-plataforma>Jogos</b></a><button id="aj">Como jogar</button></header>
 <div class="jogo"><h1>Cruzadas nº <span data-numero></span></h1><div id="area"><div id="lado"><div id="gd" aria-label="Grade das cruzadas"></div><div id="dica"><button id="an" aria-label="Dica anterior">‹</button><div id="dt" aria-live="polite"></div><button id="px" aria-label="Próxima dica">›</button></div><div id="tc"></div><div class="fer"><button id="cf">Conferir</button><button id="rv">Revelar letra</button></div><button class="btn" id="ver" hidden>Ver resultado</button></div><div id="ls"></div></div></div>
 <dialog id="aju"><h2>Como jogar</h2><p>Toque em uma casa e escreva a resposta da dica, sem acentos. Toque de novo na mesma casa para trocar entre horizontal e vertical. Conferir risca as letras erradas.</p><button class="btn" onclick="this.closest('dialog').close()">Entendi</button></dialog>
 <script src="../../config.js"></script><script src="../../comum/base.js"></script><script src="banco.js"></script><script src="gerador.js"></script><script src="jogo.js"></script></body></html>

@@ -1,6 +1,6 @@
 // Funções usadas por todos os jogos: data do desafio, sorteio do dia, sequência, avisos e compartilhamento.
 (() => {
-  const C = window.CONFIG, $ = i => document.getElementById(i);
+  const MARCA = new URL('marca/', document.currentScript.src).href, C = window.CONFIG, $ = i => document.getElementById(i);
   const dataLocal = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d); };
   const agora = new Date(), hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
   const numero = Math.max(1, Math.round((hoje - dataLocal(C.inicio)) / 864e5) + 1);
@@ -16,16 +16,18 @@
   let t; const aviso = (txt, ms = 1800) => { let a = $('aviso'); if (!a) { a = document.createElement('div'); a.id = 'aviso'; a.setAttribute('role', 'status'); document.body.append(a); } a.textContent = txt; a.style.opacity = 1; clearTimeout(t); t = setTimeout(() => a.style.opacity = 0, ms); };
   const compartilha = async (txt, caminho) => {
     const base = C.url || (window.top === window && location.protocol !== 'file:' ? new URL('../../', location.href).href : '');
-    const full = txt + (base ? '\n' + new URL('jogos/' + caminho + '/', base).href : '');
+    const full = txt + '\nJogos O Liberal' + (base ? '\n' + new URL('jogos/' + caminho + '/', base).href : '');
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches && window.top === window) return await navigator.share({ text: full }); await navigator.clipboard.writeText(full); aviso('Resultado copiado'); }
     catch (e) { if (e.name !== 'AbortError') aviso('Não deu para copiar'); } };
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   const fim = ({ titulo, texto, jogo, partilha }) => { const p = placar(jogo); let d = $('fim'); if (!d) { d = document.createElement('dialog'); d.id = 'fim'; document.body.append(d); }
-    d.innerHTML = '<h2></h2><p></p><div class="nums"><span><b>' + p.seq + '</b>sequência</span><span><b>' + p.melhor + '</b>melhor</span><span><b>' + p.vezes + '</b>jogados</span></div><div class="acoes"><button class="btn" id="cp">Compartilhar</button><button class="btn claro" id="fc">Fechar</button></div>';
+    d.innerHTML = '<img class="rosto" src="' + MARCA + 'libbot-rosto.webp" alt="LibBot"><h2></h2><p></p><div class="nums"><span><b>' + p.seq + '</b>sequência</span><span><b>' + p.melhor + '</b>melhor</span><span><b>' + p.vezes + '</b>jogados</span></div><div class="acoes"><button class="btn" id="cp">Compartilhar</button><button class="btn claro" id="fc">Fechar</button></div>';
     d.querySelector('h2').textContent = titulo; d.querySelector('p').textContent = texto; $('cp').onclick = () => { d.close(); compartilha(partilha, jogo); }; $('fc').onclick = () => d.close(); if (!d.open) d.showModal(); };
   document.querySelectorAll('[data-plataforma]').forEach(e => e.textContent = C.plataforma);
   document.querySelectorAll('[data-jornal]').forEach(e => e.textContent = C.jornal);
   document.querySelectorAll('[data-numero]').forEach(e => e.textContent = numero);
+  // o LibBot apresenta as regras de cada jogo
+  document.querySelectorAll('#aju').forEach(d => d.insertAdjacentHTML('afterbegin', '<img class="rosto" src="' + MARCA + 'libbot-rosto.webp" alt="LibBot">'));
   // dentro de outra página (prévia), voltar fecha o jogo em vez de navegar
   if (window.parent !== window) document.querySelectorAll('[data-volta]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); parent.postMessage('intervalo:voltar', '*'); }));
   // virou o dia com a página aberta: recarrega ao voltar para ela

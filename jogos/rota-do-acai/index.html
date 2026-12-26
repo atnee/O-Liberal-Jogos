@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
 </div>
 <script src="../../config.js?v=7c10a2d0"></script><script src="../../comum/base.js?v=fb5934da"></script>
-<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=abed7cb0"></script>
+<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=b9b32c39"></script>
 <script>
 // ===== Ajustes fáceis de mudar =====
 const CFG={duracaoDia:90,metaInicial:40,metaPorDia:9,metaMax:78,velMax:205,velPorDia:5,
@@ -127,12 +127,14 @@ function dirige(dt){
   const a=Math.random(),n=a<.4?1:a<(S.dia<2?1:.86)?2:3,outras=[0,1,2,3].filter(i=>i!=S.livre).sort(()=>Math.random()-.5).slice(0,n),fl={livre:S.livre,z:u?u.z+u.gap:95,v:74+Math.random()*18,gap:min*(1+Math.random()*.35)};
   S.filas.push(fl);for(const i of outras)S.carros.push({q:VE[Math.floor(Math.random()*VE.length)],fl,o:Math.random()*4,i,b:-.75+i*.5,x:-.75+i*.5,z:fl.z,f:Math.random()*7,
    // alguns mudam de faixa, sempre com a seta ligada e nunca para a faixa livre
-   muda:Math.random()<.4?80+Math.random()*70:0,pisca:0,freia:0})}
+   muda:Math.random()<.4?165+Math.random()*90:0,pisca:0,freia:0})}
 for(let i=0;i<S.filas.length;i++){const a=S.filas[i],b=S.filas[i+1];a.freia=0;if(b&&b.z-a.z<min&&a.v>b.v){a.v=Math.max(b.v,a.v-14*dt);a.freia=1}a.z+=(a.v-S.v)/3.6*dt}
  for(const c of S.carros){
   const a=c.z,x0=c.x,L=c.q.L;c.f+=dt;c.z=c.fl.z+c.o+Math.sin(c.f*.5)*.8;c.freia=c.fl.freia;
-  if(c.muda&&!c.pisca&&c.z<c.muda){const v=[c.i-1,c.i+1].filter(i=>i>=0&&i<4&&i!=c.fl.livre&&!S.carros.some(o=>o!=c&&o.fl==c.fl&&o.i==i));c.muda=0;if(v.length){const n=v[Math.floor(Math.random()*v.length)];c.pisca=n-c.i;c.i=n;c.tm=-.7}}
-  if(c.pisca){c.tm+=dt;const t=cl(c.tm/1.3,0,1);c.x=c.b+c.pisca*.5*t*t*(3-2*t);if(t>=1){c.b=c.x;c.pisca=0}}else c.x=c.b+Math.sin(c.f*.9)*.018;
+  if(c.muda&&!c.pisca&&c.z<c.muda){const v=[c.i-1,c.i+1].filter(i=>i>=0&&i<4&&i!=c.fl.livre&&!S.carros.some(o=>o!=c&&o.fl==c.fl&&o.i==i));const folga=c.z>25+3.3*(vmax-c.fl.v)/3.6;c.muda=0;if(v.length&&folga){const n=v[Math.floor(Math.random()*v.length)];c.pisca=n-c.i;c.i=n;c.tm=-.7}}
+  // troca de faixa em 2,6 s, com começo e fim suaves; só começa se der para terminar antes de o Buggy chegar
+  let desl=0;if(c.pisca){c.tm+=dt;const t=cl(c.tm/2.6,0,1);desl=c.pisca*.5*t*t*t*(t*(t*6-15)+10);if(t>=1){c.b+=desl;desl=0;c.pisca=0}}
+  c.x=c.b+desl+Math.sin(c.f*.9)*.018;
   c.vx=dt?(c.x-x0)/dt:0;
   if(modo!='jogo')continue;
   if(a>0&&c.z<=0){S.feitos++;S.total++;S.pontos+=10;if(Math.abs(c.x-S.px)<(c.q.w+1.2)/7+.1&&S.bate<=0&&S.raspa<=0){S.pontos+=15;fala('Fininho! +15',.8)}bip(520+S.feitos%8*40,.05);if(!S.ok&&S.feitos>=S.meta){S.ok=true;S.pontos+=200;fala('Meta batida! Agora é bônus',2.2);bip(660,.12);setTimeout(()=>bip(880,.2),120)}}

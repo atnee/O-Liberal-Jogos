@@ -92,10 +92,10 @@ function solta1(c){if(c.v){c.v.g.visible=false;LIVRES[c.v.q].push(c.v);c.v=null}
 let usados=new Set();
 function transito(dt){const vivos=new Set(S.carros);for(const c of usados)if(!vivos.has(c)){solta1(c);usados.delete(c)}
  for(const c of S.carros){const d=D0+c.z,longe=d>420||d+c.q.L<.5; // só some quando a frente também já passou da câmera
-  if(longe){solta1(c);usados.delete(c);continue}if(!c.v){c.v=pega(c.q.t);usados.add(c)}
+  if(longe){solta1(c);usados.delete(c);continue}if(!c.v){c.v=pega(c.q.t);usados.add(c);c.v.gy=0;c.v.rol=c.v.frei=0}
   const v=c.v,k=c.vis??=d,vel=c.fl.v/3.6,meio=em(d+v.L/2),yaw=-meio.h,px=meio.x+c.x*MP,py=meio.y,inc=meio.i;const lat=(c.vx||0)*MP;
   // a origem fica na traseira; gira em torno do meio para acompanhar a curva
-  const a=yaw-Math.atan(lat/Math.max(8,vel))*1.25;v.g.position.set(px+Math.sin(a)*v.L/2,py-Math.sin(inc)*v.L/2,-(d+v.L/2)+Math.cos(a)*v.L/2);v.g.rotation.set(inc,a,0,'YXZ');
+  v.gy+=(Math.atan(lat/Math.max(8,vel))*1.15-v.gy)*Math.min(1,dt*7);const a=yaw-v.gy;v.g.position.set(px+Math.sin(a)*v.L/2,py-Math.sin(inc)*v.L/2,-(d+v.L/2)+Math.cos(a)*v.L/2);v.g.rotation.set(inc,a,0,'YXZ');
   // suspensão, inclinação e freio
   const f=c.f,moto=v.w<.6,fr=c.freia||0;v.rol+=((moto?-lat*.13-CU[Math.floor((S.pos+d)/PASSO)%NN]*22:lat*.018)-v.rol)*Math.min(1,dt*6);v.frei+=(fr-v.frei)*Math.min(1,dt*8);
   v.c.rotation.z=v.rol+Math.sin(f*2.3)*(v.L>5?.009:.006);v.c.rotation.x=-v.frei*.028+Math.sin(f*3.1+1)*.004;v.c.position.y=Math.sin(f*9)*.008+Math.sin(f*5.3)*.012;if(moto)for(const e of v.ex)e.p.rotation.z=v.rol;

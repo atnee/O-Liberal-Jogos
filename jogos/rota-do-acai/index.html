@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
 </div>
 <script src="../../config.js?v=7c10a2d0"></script><script src="../../comum/base.js?v=fb5934da"></script>
-<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=8e13d64d"></script>
+<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=abed7cb0"></script>
 <script>
 // ===== Ajustes fáceis de mudar =====
 const CFG={duracaoDia:90,metaInicial:40,metaPorDia:9,metaMax:78,velMax:205,velPorDia:5,
@@ -141,13 +141,13 @@ for(let i=0;i<S.filas.length;i++){const a=S.filas[i],b=S.filas[i+1];a.freia=0;if
   const dx=S.px-c.x,lim=(c.q.w+1.2)/7*.93,fr=c.z-2.9,tr=c.z+L+.6;
   if(fr>=0||tr<=0||Math.abs(dx)>=lim)continue;
   const lado=dx>=0?1:-1,perto=(lim-Math.abs(dx))*7;
-  if(tr<1.4&&c.fl.v>S.v){c.fl.z-=tr;c.z-=tr;c.fl.v=Math.max(45,Math.min(c.fl.v,S.v))} // quem vem atrás freia, não atravessa
-  else if(fr>-2.2&&perto>.35){ // batida na traseira
+  if(a+L+.6<.05&&c.fl.v>S.v){c.fl.z-=tr;c.z-=tr;c.fl.v=Math.max(45,Math.min(c.fl.v,S.v))} // quem vem atrás freia, não atravessa
+  else if(a-2.9>-.05&&perto>.35){ // batida na traseira
    if(S.bate<=0){S.bate=1.8;S.tremor=.5;S.v=Math.min(S.v,c.fl.v)*.45;S.vx=lado*1.5;ruido();fala('Bateu!',.8);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
    else S.v=Math.min(S.v,c.fl.v*.95);
    c.fl.z-=fr;c.z-=fr}
   else{ // raspou de lado: é empurrado para fora, perde um pouco de velocidade e solta faíscas
-   S.px=c.x+lado*lim;if(S.vx*lado<.5)S.vx=lado*.75;
+   S.px+=lado*Math.min(lim-Math.abs(dx),dt*1.3);if(S.vx*lado<.5)S.vx=lado*.75;
    if(S.raspa<=0&&S.bate<=0){S.raspa=.7;S.lado=-lado;S.v*=.86;S.tremor=.2;ruido();fala('Raspou!',.6);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
  }
  if(S.filas.length&&S.filas[0].z<-34){const f=S.filas.shift();S.carros=S.carros.filter(c=>c.fl!=f)}

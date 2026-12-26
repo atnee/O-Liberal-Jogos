@@ -61,13 +61,16 @@ function poe3(nome,x,y,z,s=1,ry=0,fase=0,sy=s){const k=INST[nome];if(k.o.count>=
 const plano=(w,h,y)=>{const g=new T.PlaneGeometry(w,h);g.translate(0,y,0);return g},chao=(w,l)=>{const g=new T.PlaneGeometry(w,l);g.rotateX(-Math.PI/2);return g};
 
 // ===== Pista: malha refeita a cada quadro seguindo as curvas e o relevo
-const NL=116,XR=new Float32Array(NL),YR=new Float32Array(NL),HR=new Float32Array(NL);let d0=0,i00=0,pista,grama;
+// NA pontos ficam atrás da câmera: os veículos precisam deles até saírem da tela por completo
+const NL=116,NA=5,XT=new Float32Array(NL+NA),YT=new Float32Array(NL+NA),HT=new Float32Array(NL+NA),XR=XT.subarray(NA),YR=YT.subarray(NA),HR=HT.subarray(NA);let d0=0,i00=0,pista,grama;
 function malha(col,m){const n=NL,k=col.length,g=new T.BufferGeometry(),P=new Float32Array(n*k*3),N=new Float32Array(n*k*3),U=new Float32Array(n*k*2),I=[];for(let i=0;i<n*k;i++)N[i*3+1]=1;for(let j=0;j<n-1;j++)for(let i=0;i<k-1;i++){if(col[i+1]===null||col[i]===null)continue;const a=j*k+i;I.push(a,a+1,a+k,a+1,a+k+1,a+k)}
  g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U,2).setUsage(T.DynamicDrawUsage));g.setIndex(I);const o=new T.Mesh(g,m);o.frustumCulled=false;cena.add(o);return{o,P,U,col,k,g}}
 function estica(M,larg,met,base){for(let j=0;j<NL;j++){const d=j==NL-1?1500:d0+j*PASSO,n=i00+j;for(let i=0;i<M.k;i++){const u=M.col[i]??0,q=(j*M.k+i);M.P[q*3]=XR[j]+u*MP;M.P[q*3+1]=YR[j];M.P[q*3+2]=-d;M.U[q*2]=larg?(u/LU+1)/2:u*MP/24;M.U[q*2+1]=(n-base)*PASSO/met}}M.g.attributes.position.needsUpdate=M.g.attributes.uv.needsUpdate=true}
-function tracado(){const g0=S.pos/PASSO,b=Math.floor(g0),f=g0-b,e0=mis(AL[(b+1)%NN],AL[(b+2)%NN],f),cx=S.px*PX;i00=b+1;d0=i00*PASSO-S.pos;let d=d0,k=CU[b%NN],h=k*d,x=k*d*d/2;for(let j=0;j<NL;j++){const n=(i00+j)%NN;XR[j]=x-cx;YR[j]=AL[n]-e0;HR[j]=h;k=CU[n];x+=h*PASSO+k*PASSO*PASSO/2;h+=k*PASSO;d+=PASSO}}
+function tracado(){const g0=S.pos/PASSO,b=Math.floor(g0),f=g0-b,e0=mis(AL[(b+1)%NN],AL[(b+2)%NN],f),cx=S.px*PX;i00=b+1;d0=i00*PASSO-S.pos;let d=d0,k=CU[b%NN],h=k*d,x=k*d*d/2;for(let j=0;j<NL;j++){const n=(i00+j)%NN;XR[j]=x-cx;YR[j]=AL[n]-e0;HR[j]=h;k=CU[n];x+=h*PASSO+k*PASSO*PASSO/2;h+=k*PASSO;d+=PASSO}
+ d=d0-PASSO;k=CU[b%NN];h=k*d;x=k*d*d/2;for(let j=NA-1;j>=0;j--){const n=(b-(NA-1-j)+NN)%NN;XT[j]=x-cx;YT[j]=AL[n]-e0;HT[j]=h;k=CU[(n-1+NN)%NN];x+=-h*PASSO+k*PASSO*PASSO/2;h-=k*PASSO}}
 const Q={x:0,y:0,h:0,i:0};
-function em(d){const f=(d-d0)/PASSO,j=Math.max(0,Math.min(NL-2,Math.floor(f))),t=f-j;Q.x=mis(XR[j],XR[j+1],t);Q.y=mis(YR[j],YR[j+1],t);Q.h=Math.atan(mis(HR[j],HR[j+1],t));Q.i=Math.atan((YR[j+1]-YR[j])/PASSO);return Q}
+const alt=f=>{const j=Math.max(0,Math.min(NL+NA-2,Math.floor(f)));return mis(YT[j],YT[j+1],f-j)};
+function em(d){const f=(d-d0)/PASSO+NA,j=Math.max(0,Math.min(NL+NA-2,Math.floor(f))),t=f-j;Q.x=mis(XT[j],XT[j+1],t);Q.y=mis(YT[j],YT[j+1],t);Q.h=Math.atan(mis(HT[j],HT[j+1],t));Q.i=Math.atan((alt(f+.5)-alt(f-.5))/PASSO);return Q} // inclinação medida em 4 m: muda aos poucos
 
 // ===== Veículos
 let MV,MB,bug,luzF,SOL,CEUL,MOLDES=[],LIVRES=[],amb,texB,mPisca,mPocaF;
@@ -88,10 +91,11 @@ function pega(q){let v=LIVRES[q].pop();if(!v){const m=MOLDES[q];v=monta(m.M,m.b)
 function solta1(c){if(c.v){c.v.g.visible=false;LIVRES[c.v.q].push(c.v);c.v=null}}
 let usados=new Set();
 function transito(dt){const vivos=new Set(S.carros);for(const c of usados)if(!vivos.has(c)){solta1(c);usados.delete(c)}
- for(const c of S.carros){const d=D0+c.z,longe=d>420||d<-2;if(longe){solta1(c);usados.delete(c);continue}if(!c.v){c.v=pega(c.q.t);usados.add(c)}
+ for(const c of S.carros){const d=D0+c.z,longe=d>420||d+c.q.L<.5; // só some quando a frente também já passou da câmera
+  if(longe){solta1(c);usados.delete(c);continue}if(!c.v){c.v=pega(c.q.t);usados.add(c)}
   const v=c.v,k=c.vis??=d,vel=c.fl.v/3.6,meio=em(d+v.L/2),yaw=-meio.h,px=meio.x+c.x*MP,py=meio.y,inc=meio.i;const lat=(c.vx||0)*MP;
   // a origem fica na traseira; gira em torno do meio para acompanhar a curva
-  const a=yaw-Math.atan(lat/Math.max(8,vel))*1.25;v.g.position.set(px-Math.sin(a)*-v.L/2*-1,py-Math.sin(inc)*v.L/2,-(d+v.L/2)+Math.cos(a)*v.L/2);v.g.rotation.set(inc,a,0,'YXZ');
+  const a=yaw-Math.atan(lat/Math.max(8,vel))*1.25;v.g.position.set(px+Math.sin(a)*v.L/2,py-Math.sin(inc)*v.L/2,-(d+v.L/2)+Math.cos(a)*v.L/2);v.g.rotation.set(inc,a,0,'YXZ');
   // suspensão, inclinação e freio
   const f=c.f,moto=v.w<.6,fr=c.freia||0;v.rol+=((moto?-lat*.13-CU[Math.floor((S.pos+d)/PASSO)%NN]*22:lat*.018)-v.rol)*Math.min(1,dt*6);v.frei+=(fr-v.frei)*Math.min(1,dt*8);
   v.c.rotation.z=v.rol+Math.sin(f*2.3)*(v.L>5?.009:.006);v.c.rotation.x=-v.frei*.028+Math.sin(f*3.1+1)*.004;v.c.position.y=Math.sin(f*9)*.008+Math.sin(f*5.3)*.012;if(moto)for(const e of v.ex)e.p.rotation.z=v.rol;

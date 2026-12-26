@@ -14,7 +14,7 @@ function pinta() {
     for (let i = 0; i < 5; i++) { const letra = E.t[l] === alvo ? certa[i] : p[i] || ''; h += `<i class="${n[i] || (p[i] ? 'c' : '')}"${n[i] ? ` aria-label="${letra}, ${nomes[n[i]]}"` : ''}>${letra}</i>`; if (n[i] && tec[p[i]] !== 'v' && !(tec[p[i]] === 'a' && n[i] === 'n')) tec[p[i]] = n[i]; } }
   $('gr').innerHTML = h; document.querySelectorAll('#tc [data-k]').forEach(b => { if (b.dataset.k.length === 1) b.className = tec[b.dataset.k] || ''; }); $('ver').hidden = !acabou();
 }
-function resultado() { const q = { v: '🟩', a: '🟧', n: '⬛' }; I.fim({ jogo: 'palavra', titulo: venceu() ? 'Acertou!' : 'Não foi hoje', texto: venceu() ? `A palavra era ${certa.toUpperCase()}, em ${I.plural(E.t.length, 'tentativa', 'tentativas')}.` : `A palavra era ${certa.toUpperCase()}. Amanhã tem outra.`, partilha: `Palavra do dia nº ${I.numero}: ${venceu() ? E.t.length : 'X'}/6\n` + E.t.map(p => nota(p).map(x => q[x]).join('')).join('\n') }); }
+function resultado() { const q = { v: '🟩', a: '🟧', n: '⬛' }; I.fim({ jogo: 'palavra', humor: venceu() ? 'festa' : 'triste', titulo: venceu() ? 'Acertou!' : 'Não foi hoje', texto: venceu() ? `A palavra era ${certa.toUpperCase()}, em ${I.plural(E.t.length, 'tentativa', 'tentativas')}.` : `A palavra era ${certa.toUpperCase()}. Amanhã tem outra.`, partilha: `Palavra do dia nº ${I.numero}: ${venceu() ? E.t.length : 'X'}/6\n` + E.t.map(p => nota(p).map(x => q[x]).join('')).join('\n') }); }
 function tecla(k) {
   if (acabou()) return;
   if (k === 'Backspace') atual = atual.slice(0, -1);

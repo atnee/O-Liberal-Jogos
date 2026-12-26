@@ -20,8 +20,10 @@
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches && window.top === window) return await navigator.share({ text: full }); await navigator.clipboard.writeText(full); aviso('Resultado copiado'); }
     catch (e) { if (e.name !== 'AbortError') aviso('Não deu para copiar'); } };
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
-  const fim = ({ titulo, texto, jogo, partilha }) => { const p = placar(jogo); let d = $('fim'); if (!d) { d = document.createElement('dialog'); d.id = 'fim'; document.body.append(d); }
-    d.innerHTML = '<img class="rosto" src="' + MARCA + 'libbot-rosto.webp" alt="LibBot"><h2></h2><p></p><div class="nums"><span><b>' + p.seq + '</b>sequência</span><span><b>' + p.melhor + '</b>melhor</span><span><b>' + p.vezes + '</b>jogados</span></div><div class="acoes"><button class="btn" id="cp">Compartilhar</button><button class="btn claro" id="fc">Fechar</button></div>';
+  // expressões do LibBot: '' (normal), 'festa', 'triste' ou 'pensando'
+  const rosto = h => MARCA + 'libbot-rosto' + (h ? '-' + h : '') + '.webp';
+  const fim = ({ titulo, texto, jogo, partilha, humor = 'festa' }) => { const p = placar(jogo); let d = $('fim'); if (!d) { d = document.createElement('dialog'); d.id = 'fim'; document.body.append(d); }
+    d.innerHTML = '<img class="rosto ' + humor + '" src="' + rosto(humor) + '" alt="LibBot"><h2></h2><p></p><div class="nums"><span><b>' + p.seq + '</b>sequência</span><span><b>' + p.melhor + '</b>melhor</span><span><b>' + p.vezes + '</b>jogados</span></div><div class="acoes"><button class="btn" id="cp">Compartilhar</button><button class="btn claro" id="fc">Fechar</button></div>';
     d.querySelector('h2').textContent = titulo; d.querySelector('p').textContent = texto; $('cp').onclick = () => { d.close(); compartilha(partilha, jogo); }; $('fc').onclick = () => d.close(); if (!d.open) d.showModal(); };
   document.querySelectorAll('[data-plataforma]').forEach(e => e.textContent = C.plataforma);
   document.querySelectorAll('[data-jornal]').forEach(e => e.textContent = C.jornal);
@@ -32,5 +34,5 @@
   if (window.parent !== window) document.querySelectorAll('[data-volta]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); parent.postMessage('intervalo:voltar', '*'); }));
   // virou o dia com a página aberta: recarrega ao voltar para ela
   document.addEventListener('visibilitychange', () => { if (!document.hidden && new Date().toDateString() !== agora.toDateString()) location.reload(); });
-  window.Intervalo = { numero, hoje, sorteio, embaralha, le, grava, placar, registra, aviso, compartilha, fim, plural, $ };
+  window.Intervalo = { numero, hoje, sorteio, embaralha, le, grava, placar, registra, aviso, compartilha, fim, rosto, plural, $ };
 })();

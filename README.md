@@ -61,3 +61,7 @@ A pasta `ferramentas/veiculos` tem os modelos 3D (three.js) do Buggy e do trâns
 ## Marca
 
 As logos e o LibBot ficam em `comum/marca` e pertencem ao Grupo O Liberal. O azul da marca é `#013a82`. As falas do LibBot na página inicial estão no fim de `index.html`, na lista `falas`.
+
+## Expressões do LibBot
+
+As versões `-festa`, `-triste` e `-pensando` em `comum/marca` foram feitas a partir da imagem original com `ferramentas/libbot/expressoes.py`, que muda só os olhos e a boca. Se o jornal enviar poses oficiais, basta trocar os arquivos mantendo os nomes.

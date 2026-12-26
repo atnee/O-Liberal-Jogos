@@ -257,12 +257,12 @@ function ruido(){if(!A||mudo)return;const n=A.sampleRate*.35,b=A.createBuffer(1,
 // ===== Telas
 let mt=0;function fala(t,s){$('msg').textContent=t;$('msg').style.opacity=1;mt=s}
 const br=n=>Math.round(n).toLocaleString('pt-BR'),jeito=toque?'Segure o lado esquerdo ou direito da tela para virar. Os dois lados juntos freiam.':'Setas ou A e D para virar. Seta para baixo freia. P pausa.';
-function abre(t,x,b,n){$('tela').hidden=false;$('tit').innerHTML=t;$('txt').textContent=x;$('ir').textContent=b;$('num').hidden=!n;$('num').innerHTML=n||'';$('cop').hidden=!n;$('cop').textContent='Compartilhar';$('hud').hidden=true;mt=0;$('msg').style.opacity=0;if(modo!='menu')$('ir').focus({preventScroll:true})}
+function abre(t,x,b,n,h=''){$('lb').src=Intervalo.rosto(h);$('lb').className=h;$('tela').hidden=false;$('tit').innerHTML=t;$('txt').textContent=x;$('ir').textContent=b;$('num').hidden=!n;$('num').innerHTML=n||'';$('cop').hidden=!n;$('cop').textContent='Compartilhar';$('hud').hidden=true;mt=0;$('msg').style.opacity=0;if(modo!='menu')$('ir').focus({preventScroll:true})}
 function menu(){modo='menu';abre('Rota<br>do Açaí',`Ultrapasse ${CFG.metaInicial} veículos antes de o dia acabar. ${jeito}${best?' Seu recorde: '+br(best)+' pontos.':''}`,'Pegar a estrada')}
 function comeca(){som();A&&A.resume();if(modo!='pausa'){novo();fala(`Dia 1: ultrapasse ${S.meta}`,2.2)}ptr.clear();for(const k in tec)tec[k]=0;modo='jogo';$('tela').hidden=true;$('hud').hidden=false;$('ir').blur()}
-function pausa(){if(modo!='jogo')return;modo='pausa';abre('Pausa',jeito,'Continuar')}
+function pausa(){if(modo!='jogo')return;modo='pausa';abre('Pausa',jeito,'Continuar',0,'pensando')}
 function fim(){modo='fim';Intervalo.registra('rota-do-acai');const rec=S.pontos>best;if(rec){best=S.pontos;try{localStorage.setItem('rota-acai-recorde',best)}catch(e){}}
- abre('Fim<br>do dia',`Faltaram ${S.meta-S.feitos} para a meta do dia ${S.dia}. ${rec?'Novo recorde!':'Seu recorde: '+br(best)+' pontos.'}`,'Jogar de novo',`<span><b>${br(S.pontos)}</b>pontos</span><span><b>${S.total}</b>ultrapassados</span><span><b>${(S.pos/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})}</b>km</span>`)}
+ abre('Fim<br>do dia',`Faltaram ${S.meta-S.feitos} para a meta do dia ${S.dia}. ${rec?'Novo recorde!':'Seu recorde: '+br(best)+' pontos.'}`,'Jogar de novo',`<span><b>${br(S.pontos)}</b>pontos</span><span><b>${S.total}</b>ultrapassados</span><span><b>${(S.pos/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})}</b>km</span>`,rec?'festa':'triste')}
 $('ir').onclick=comeca;$('pau').onclick=pausa;
 $('som').onclick=()=>{mudo=!mudo;$('onda').style.display=mudo?'none':'';$('som').blur()};
 $('cop').onclick=()=>Intervalo.compartilha(`Fiz ${br(S.pontos)} pontos na Rota do Açaí e cheguei ao dia ${S.dia}. Consegue mais?`,'rota-do-acai');

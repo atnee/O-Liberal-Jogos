@@ -22,6 +22,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bot::after{content:"";position:absolute;left:30%;right:27%;bottom:-7%;height:6%;border-radius:50%;background:#0b1f4540;animation:sombra 3.6s ease-in-out infinite}
 @keyframes flutua{50%{transform:translateY(-3.2%)}}@keyframes sinal{50%{opacity:.25}}@keyframes sombra{50%{transform:scaleX(.82);opacity:.6}}
 dialog .rosto{width:96px;height:auto;display:block;margin:-6px auto 8px}
+.rosto.festa,#lb.festa{animation:pulo .5s ease-out 2}@keyframes pulo{40%{transform:translateY(-12px) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.rosto.festa,#lb.festa{animation:none}}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:14px;background:var(--sol);color:var(--azul);font:400 19px/1 "Lilita One",Impact,sans-serif;text-decoration:none;box-shadow:0 4px 0 #b87d12}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b87d12}
 .jogo{flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:14px}

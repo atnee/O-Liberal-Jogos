@@ -17,6 +17,8 @@ function pinta() { const g = Velha.ganhou(t), dois = md === 'dois';
   const foco = document.activeElement?.dataset?.i;
   $('vl').innerHTML = t.map((x, i) => `<button data-i="${i}" class="${g?.includes(i) ? 'g' : ''}" aria-label="Casa ${i + 1}, ${x ? x.toUpperCase() : 'livre'}">${SV[x] || ''}</button>`).join(''); if (foco) $('vl').children[foco].focus();
   $('st').textContent = g ? (dois ? `${t[g[0]].toUpperCase()} venceu!` : t[g[0]] === 'x' ? 'Você venceu!' : 'O LibBot venceu') : acabou() ? 'Deu velha!' : dois ? `Vez do ${vez.toUpperCase()}` : vez === 'x' ? 'Sua vez, você é o X' : 'LibBot pensando...';
+  // a cara do LibBot acompanha a partida
+  const cara = g ? (t[g[0]] === 'o' ? 'festa' : 'triste') : !acabou() && vez === 'o' ? 'pensando' : ''; $('lb').hidden = dois; if ($('lb').className !== cara || !$('lb').src.endsWith(I.rosto(cara))) { $('lb').className = cara; $('lb').src = I.rosto(cara); }
   const p = pl(); $('pl').innerHTML = [[dois ? 'X' : 'Você', p.x], ['Empates', p.e], [dois ? 'O' : '<img src="../../comum/marca/libbot-rosto.webp" alt="">LibBot', p.o]].map(([n, v]) => `<div><b>${v}</b>${n}</div>`).join('');
   document.querySelectorAll('#md button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === md)); }
 function joga(i) { if (t[i] || acabou()) return; t[i] = vez; vez = Velha.outro(vez); if (acabou()) { const g = Velha.ganhou(t); pl()[g ? t[g[0]] : 'e']++; I.grava('velha-placar', P); } pinta(); pc(); }
@@ -24,5 +26,6 @@ function pc() { if (md !== 'dois' && vez === 'o' && !acabou()) esp = setTimeout(
 $('vl').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (acabou()) return nova(); if (md === 'dois' || vez === 'x') joga(+b.dataset.i); };
 $('md').onclick = e => { if (e.target.dataset.m) { md = e.target.dataset.m; I.grava('velha-modo', md); comeca = 'x'; nova(); } };
 $('nv').onclick = nova; $('zr').onclick = () => { P[md] = { x: 0, o: 0, e: 0 }; I.grava('velha-placar', P); pinta(); }; $('aj').onclick = () => $('aju').showModal();
+['festa', 'triste', 'pensando'].forEach(h => new Image().src = I.rosto(h)); // já baixa as expressões, para a troca não piscar
 nova();
 }

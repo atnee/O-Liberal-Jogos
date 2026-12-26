@@ -19,7 +19,7 @@ function passo(dt) {
 }
 function bate() { if (modo !== 'jogo') return; S.vy = -CFG.impulso; S.asa = 0; som(330, .07, 'sine', 460); }
 function bateu() { modo = 'fim'; caiu = performance.now(); S.vy = -260; som(180, .3, 'sawtooth', 60); I.registra('voo-do-guara'); const rec = S.pts > best; if (rec) { best = S.pts; I.grava('guara-recorde', best); }
-  setTimeout(() => { $('tit').textContent = I.plural(S.pts, 'ponto', 'pontos'); $('txt').textContent = rec ? 'Novo recorde!' : `Seu recorde: ${best}.`; $('ir').textContent = 'Voar de novo'; $('cop').hidden = false; $('pt').hidden = true; $('tela').hidden = false; $('ir').focus({ preventScroll: true }); }, 650); }
+  setTimeout(() => { $('tit').textContent = I.plural(S.pts, 'ponto', 'pontos'); $('txt').textContent = rec ? 'Novo recorde!' : `Seu recorde: ${best}.`; $('lb').src = I.rosto(rec ? 'festa' : 'triste'); $('lb').className = rec ? 'festa' : 'triste'; $('ir').textContent = 'Voar de novo'; $('cop').hidden = false; $('pt').hidden = true; $('tela').hidden = false; $('ir').focus({ preventScroll: true }); }, 650); }
 function comeca() { liga(); novo(); modo = 'jogo'; $('pt').textContent = 0; $('pt').hidden = false; $('tela').hidden = true; $('ir').blur(); bate(); }
 // ===== Desenho
 const h = n => { const s = Math.sin(n * 91.7) * 43758.5; return s - Math.floor(s); };

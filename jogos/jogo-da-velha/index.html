@@ -9,10 +9,11 @@
 <style>
 #md{display:flex;gap:6px;background:var(--suave);padding:5px;border-radius:14px}#md button{border:0;background:none;min-height:44px;padding:0 13px;border-radius:10px;font-weight:800}#md [aria-pressed=true]{background:#ffb25c;color:#0b1f45}
 #st{font:400 24px/1.2 "Lilita One",Impact,sans-serif;min-height:30px;text-align:center}
+#vez{display:flex;align-items:center;justify-content:center;gap:14px;min-height:88px}#lb{width:72px;height:auto}
 #vl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(400px,100%,52vh);background:var(--azul);padding:10px;border-radius:24px}
 #vl button{aspect-ratio:1;border:0;border-radius:16px;background:var(--bg);padding:14%}#vl svg{display:block;width:100%;height:100%;fill:none;stroke-width:17;stroke-linecap:round}#vl .x{stroke:light-dark(#d8432f,#ff7d6b)}#vl .o{stroke:light-dark(#157a5c,#74d3bd)}#vl .g{background:var(--sol)}#vl .g .x{stroke:#c2301d}#vl .g .o{stroke:#0f6048}
 #pl{display:flex;gap:10px;width:min(400px,100%)}#pl div{flex:1;background:var(--suave);border-radius:14px;text-align:center;padding:8px 4px;font-size:15px}#pl img{width:26px;height:auto;vertical-align:-9px;margin-right:6px}#pl b{display:block;font:400 28px/1.1 "Lilita One",Impact,sans-serif}
 </style><header class="topo"><a href="../../" data-volta aria-label="Todos os jogos de O Liberal"><img class="lg" src="../../comum/marca/oliberal.png" alt="O Liberal"><b data-plataforma>Jogos</b></a><button id="aj">Como jogar</button></header>
-<div class="jogo"><h1>Jogo da velha</h1><div id="md"></div><div id="st" role="status"></div><div id="vl"></div><div id="pl"></div><div class="acoes"><button class="btn" id="nv">Nova partida</button><button class="btn claro" id="zr">Zerar placar</button></div></div>
+<div class="jogo"><h1>Jogo da velha</h1><div id="md"></div><div id="vez"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt=""><div id="st" role="status"></div></div><div id="vl"></div><div id="pl"></div><div class="acoes"><button class="btn" id="nv">Nova partida</button><button class="btn claro" id="zr">Zerar placar</button></div></div>
 <dialog id="aju"><h2>Como jogar</h2><p>Alinhe três marcas iguais na horizontal, na vertical ou na diagonal. Quem começa se alterna a cada partida. No modo difícil, o LibBot não erra: o melhor resultado possível é o empate.</p><button class="btn" onclick="this.closest('dialog').close()">Entendi</button></dialog>
 <script src="../../config.js"></script><script src="../../comum/base.js"></script><script src="jogo.js"></script></body></html>

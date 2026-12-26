@@ -67,6 +67,7 @@ const hr=new Date().getHours(),oi=hr<5?'Boa noite':hr<12?'Bom dia':hr<18?'Boa ta
 const falas=[falta.length==J.length?oi+'! Eu sou o LibBot. Separei quatro desafios novos para hoje.':falta.length?oi+'! '+(falta.length==1?'Falta só um desafio de hoje: '+falta[0][1]+'.':'Faltam '+falta.length+' desafios de hoje. Que tal '+falta[0][1]+'?'):'Você completou todos os desafios de hoje! Amanhã tem mais.',
 ...(mx[0]>1?['São '+mx[0]+' dias seguidos em '+mx[1]+'. Não vale parar agora!']:[]),
 'Na Palavra do dia, comece com uma palavra cheia de vogais.','No Sudoku, procure primeiro o número que mais aparece na grade.','Nas cruzadas, resolva as palavras curtas. Elas entregam letras das longas.','No Caça-palavras, olhe também nas diagonais.','Na Rota do Açaí, sempre existe uma faixa livre. Olhe longe!','No Voo do Guará, toques curtos e ritmados valem mais que pressa.','No jogo da velha quem joga contra você sou eu. No difícil, não dou moleza!'];
+if(!falta.length)document.querySelector('#bot .c').src='comum/marca/libbot-festa.webp'; // tudo feito hoje: ele comemora
 let nf=0;const fala=I.$('fala');fala.textContent=falas[0];const outra=()=>{nf=(nf+1)%falas.length;fala.textContent=falas[nf]};fala.onclick=I.$('bot').onclick=outra;
 const px=I.$('prox');if(falta.length){px.href='jogos/'+falta[0][0]+'/';px.textContent=falta.length==J.length?'Começar os desafios':'Jogar '+falta[0][1]}else{px.href='jogos/rota-do-acai/';px.textContent='Pegar a estrada'}
 // Prévia dentro de outra página: abre o jogo em tela cheia aqui mesmo

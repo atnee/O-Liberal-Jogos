@@ -1,29 +1,60 @@
 {
 const I = Intervalo, $ = I.$, sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-// cada ciclo percorre todas as respostas antes de repetir
-const ciclo = Math.floor((I.numero - 1) / RESPOSTAS.length), certa = I.embaralha(RESPOSTAS, I.sorteio('palavra' + ciclo))[(I.numero - 1) % RESPOSTAS.length], alvo = sem(certa);
-const aceitas = new Set(ACEITAS.match(/.{5}/g)); RESPOSTAS.forEach(p => aceitas.add(sem(p)));
-let E = I.le('palavra', {}); if (E.dia !== I.numero) E = { dia: I.numero, t: [] };
-let atual = '';
-const nota = p => { const r = Array(5).fill('n'), sobra = {}; for (let i = 0; i < 5; i++) if (p[i] === alvo[i]) r[i] = 'v'; else sobra[alvo[i]] = (sobra[alvo[i]] || 0) + 1; for (let i = 0; i < 5; i++) if (r[i] !== 'v' && sobra[p[i]]) { r[i] = 'a'; sobra[p[i]]--; } return r; };
-const venceu = () => E.t.at(-1) === alvo, acabou = () => venceu() || E.t.length === 6;
-$('tc').innerHTML = ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'].map(l => '<div>' + [...l].map(c => c === '>' ? '<button class="g" data-k="Enter">Enviar</button>' : c === '<' ? '<button class="g" data-k="Backspace">Apagar</button>' : `<button data-k="${c}">${c}</button>`).join('') + '</div>').join('');
+// Modos: quantas palavras ao mesmo tempo e quantas tentativas. Cada um tem palavras, progresso e placar próprios.
+const MODOS = { 1: { t: 6, nome: '1 palavra', placar: 'palavra' }, 2: { t: 7, nome: '2 palavras', placar: 'palavra2' }, 4: { t: 9, nome: '4 palavras', placar: 'palavra4' } };
+const aceitas = new Set(ACEITAS.match(/.{5}/g)), TODAS = [...RESPOSTAS, ...EXTRAS]; TODAS.forEach(p => aceitas.add(sem(p)));
+// cada ciclo percorre todas as palavras antes de repetir; nenhuma aparece em dois modos no mesmo dia
+const dia = I.numero - 1, umaDoDia = RESPOSTAS.length ? I.embaralha(RESPOSTAS, I.sorteio('palavra' + Math.floor(dia / RESPOSTAS.length)))[dia % RESPOSTAS.length] : '';
+function sorteia(m, fora) { const dias = Math.floor(TODAS.length / m), v = I.embaralha(TODAS, I.sorteio('palavra' + m + '-' + Math.floor(dia / dias))), i = dia % dias * m, r = [];
+  for (const p of [...v.slice(i, i + m), ...v.slice((i + (v.length >> 1)) % v.length), ...v]) if (r.length < m && !fora.includes(p) && !r.includes(p)) r.push(p); return r; }
+const DIA = { 1: [umaDoDia] }; DIA[2] = sorteia(2, DIA[1]); DIA[4] = sorteia(4, [...DIA[1], ...DIA[2]]);
+
+let m, certas, alvos, E, atual = '';
+const chave = n => 'palavra' + (n > 1 ? n : ''), le = n => { const s = I.le(chave(n), {}); return s.dia === I.numero && Array.isArray(s.t) ? s : { dia: I.numero, t: [] }; };
+const achou = k => E.t.indexOf(alvos[k]), venceu = () => alvos.every((_, k) => achou(k) >= 0), acabou = () => venceu() || E.t.length >= MODOS[m].t;
+const feito = n => { const t = le(n).t; return t.length >= MODOS[n].t || DIA[n].every(p => t.includes(sem(p))); };
+const nota = (p, alvo) => { const r = Array(5).fill('n'), sobra = {}; for (let i = 0; i < 5; i++) if (p[i] === alvo[i]) r[i] = 'v'; else sobra[alvo[i]] = (sobra[alvo[i]] || 0) + 1; for (let i = 0; i < 5; i++) if (r[i] !== 'v' && sobra[p[i]]) { r[i] = 'a'; sobra[p[i]]--; } return r; };
+
+$('tc').innerHTML = ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'].map(l => '<div>' + [...l].map(c => c === '>' ? '<button class="g" data-k="Enter">Enviar</button>' : c === '<' ? '<button class="g" data-k="Backspace">Apagar</button>' : `<button data-k="${c}">${c}<s></s></button>`).join('') + '</div>').join('');
+$('md').innerHTML = Object.entries(MODOS).map(([n, o]) => `<button data-m="${n}">${o.nome}</button>`).join('');
+
 function pinta() {
-  const nomes = { v: 'lugar certo', a: 'outro lugar', n: 'não tem' }; let h = ''; const tec = {};
-  for (let l = 0; l < 6; l++) { const p = E.t[l] ?? (l === E.t.length ? atual : ''), n = E.t[l] ? nota(p) : [];
-    for (let i = 0; i < 5; i++) { const letra = E.t[l] === alvo ? certa[i] : p[i] || ''; h += `<i class="${n[i] || (p[i] ? 'c' : '')}"${n[i] ? ` aria-label="${letra}, ${nomes[n[i]]}"` : ''}>${letra}</i>`; if (n[i] && tec[p[i]] !== 'v' && !(tec[p[i]] === 'a' && n[i] === 'n')) tec[p[i]] = n[i]; } }
-  $('gr').innerHTML = h; document.querySelectorAll('#tc [data-k]').forEach(b => { if (b.dataset.k.length === 1) b.className = tec[b.dataset.k] || ''; }); $('ver').hidden = !acabou();
+  const nomes = { v: 'lugar certo', a: 'outro lugar', n: 'não tem' }, tec = alvos.map(() => ({}));
+  $('gr').innerHTML = alvos.map((alvo, k) => { const fim = achou(k); let h = '';
+    for (let l = 0; l < MODOS[m].t; l++) { const vale = fim < 0 || l <= fim, p = !vale ? '' : E.t[l] ?? (l === E.t.length ? atual : ''), n = vale && E.t[l] ? nota(p, alvo) : [];
+      for (let i = 0; i < 5; i++) { const letra = l === fim ? certas[k][i] : p[i] || ''; h += `<i class="${n[i] || (p[i] ? 'c' : l > E.t.length ? 'fut' : '')}"${n[i] ? ` aria-label="${letra}, ${nomes[n[i]]}"` : ''}>${letra}</i>`; if (n[i] && tec[k][p[i]] !== 'v' && !(tec[k][p[i]] === 'a' && n[i] === 'n')) tec[k][p[i]] = n[i]; } }
+    return `<div class="q${fim >= 0 ? ' ok' : ''}" role="group" aria-label="${m > 1 ? `Palavra ${k + 1} de ${m}${fim >= 0 ? ', descoberta' : ''}` : 'Tentativas'}">${h}</div>`; }).join('');
+  // Com uma palavra, a tecla toda muda de cor. Com duas ou quatro, a faixa embaixo da letra tem um trecho para cada palavra.
+  const cor = { v: '#157a5c', a: '#d9661f', n: '#8b98ad' };
+  document.querySelectorAll('#tc [data-k]').forEach(b => { const c = b.dataset.k; if (c.length > 1) return; const st = tec.map(t => t[c]);
+    if (m === 1) { b.className = st[0] || ''; return; }
+    const vivas = st.filter((_, k) => achou(k) < 0); b.className = vivas.length && vivas.every(x => x === 'n') ? 'fora' : '';
+    b.lastChild.style.background = st.some(Boolean) ? `linear-gradient(90deg,${st.map((x, k) => { const q = achou(k) >= 0 || !x ? 'transparent' : cor[x]; return `${q} ${k * 100 / m}%,${q} ${(k + 1) * 100 / m}%`; }).join(',')})` : ''; });
+  document.querySelectorAll('#md button').forEach(b => { const n = +b.dataset.m; b.setAttribute('aria-pressed', n === m); b.classList.toggle('ja', feito(n)); });
+  const resta = MODOS[m].t - E.t.length; $('sb').textContent = `Desafio nº ${I.numero}. ` + (acabou() ? 'Amanhã tem outro.' : I.plural(resta, 'tentativa restante', 'tentativas restantes'));
+  $('ver').hidden = !acabou();
 }
-function resultado() { const q = { v: '🟩', a: '🟧', n: '⬛' }; I.fim({ jogo: 'palavra', humor: venceu() ? 'festa' : 'triste', titulo: venceu() ? 'Acertou!' : 'Não foi hoje', texto: venceu() ? `A palavra era ${certa.toUpperCase()}, em ${I.plural(E.t.length, 'tentativa', 'tentativas')}.` : `A palavra era ${certa.toUpperCase()}. Amanhã tem outra.`, partilha: `Palavra do dia nº ${I.numero}: ${venceu() ? E.t.length : 'X'}/6\n` + E.t.map(p => nota(p).map(x => q[x]).join('')).join('\n') }); }
+function resultado() {
+  const q = { v: '🟩', a: '🟧', n: '⬛' }, ok = venceu(), lista = certas.map(p => p.toUpperCase()), junto = lista.slice(0, -1).join(', ') + ' e ' + lista.at(-1), prox = [2, 4].find(n => n > m && !feito(n));
+  const texto = m === 1 ? `A palavra era ${lista[0]}${ok ? `, em ${I.plural(E.t.length, 'tentativa', 'tentativas')}.` : '. Amanhã tem outra.'}` : `As palavras eram ${junto}${ok ? `, em ${E.t.length} tentativas.` : `. Você descobriu ${alvos.filter((_, k) => achou(k) >= 0).length} de ${m}.`}`;
+  const partilha = `Palavra do dia nº ${I.numero}${m > 1 ? `, ${m} palavras` : ''}: ${ok ? E.t.length : 'X'}/${MODOS[m].t}\n` + (m === 1 ? E.t.map(p => nota(p, alvos[0]).map(x => q[x]).join('')).join('\n') : alvos.map((_, k) => achou(k) < 0 ? '🟥' : achou(k) + 1 + '\uFE0F\u20E3').join(' '));
+  I.fim({ jogo: MODOS[m].placar, caminho: 'palavra' + (m > 1 ? '/#' + m : ''), humor: ok ? 'festa' : 'triste', titulo: ok ? m > 1 ? 'Acertou todas!' : 'Acertou!' : 'Não foi hoje', texto, partilha, extra: prox && { texto: `Jogar com ${prox} palavras`, acao: () => entra(prox) } });
+}
 function tecla(k) {
   if (acabou()) return;
   if (k === 'Backspace') atual = atual.slice(0, -1);
-  else if (k === 'Enter') { if (atual.length < 5) return I.aviso('Faltam letras'); if (!aceitas.has(atual)) return I.aviso('Não conheço essa palavra'); E.t.push(atual); atual = ''; I.grava('palavra', E); if (acabou()) { I.registra('palavra', venceu()); setTimeout(resultado, 700); } }
+  else if (k === 'Enter') { if (atual.length < 5) return I.aviso('Faltam letras'); if (!aceitas.has(atual)) return I.aviso('Não conheço essa palavra'); if (m > 1 && E.t.includes(atual)) return I.aviso('Você já tentou essa');
+    E.t.push(atual); atual = ''; I.grava(chave(m), E); if (acabou()) { I.registra(MODOS[m].placar, venceu()); const era = m; setTimeout(() => era === m && resultado(), 700); } }
   else if (/^[a-z]$/.test(k) && atual.length < 5) atual += k;
   pinta();
 }
+function entra(n) { m = n; certas = DIA[m]; alvos = certas.map(sem); E = le(m); atual = ''; document.body.dataset.m = m; try { history.replaceState(null, '', m > 1 ? '#' + m : location.pathname + location.search); } catch {} pinta(); scrollTo(0, 0); }
+const doEndereco = () => { const n = +location.hash.replace(/\D/g, ''); return MODOS[n] ? n : 1; };
+
 $('tc').onclick = e => { const b = e.target.closest('button'); if (b) { tecla(b.dataset.k); b.blur(); } };
+$('md').onclick = e => { const b = e.target.closest('button'); if (b) { entra(+b.dataset.m); b.blur(); } };
+addEventListener('hashchange', () => entra(doEndereco()));
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; if (e.key === 'Enter' && e.target.tagName === 'BUTTON') return; const k = e.key.length === 1 ? sem(e.key) : e.key; if (/^([a-z]|Enter|Backspace)$/.test(k)) { e.preventDefault(); tecla(k); } });
 $('ver').onclick = resultado; $('aj').onclick = () => $('aju').showModal();
-pinta(); if (!E.t.length && !I.placar('palavra').vezes) $('aju').showModal();
+entra(doEndereco()); if (!E.t.length && !['palavra', 'palavra2', 'palavra4'].some(p => I.placar(p).vezes)) $('aju').showModal();
 }

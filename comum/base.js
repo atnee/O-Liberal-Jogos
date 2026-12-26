@@ -16,15 +16,15 @@
   let t; const aviso = (txt, ms = 1800) => { let a = $('aviso'); if (!a) { a = document.createElement('div'); a.id = 'aviso'; a.setAttribute('role', 'status'); document.body.append(a); } a.textContent = txt; a.style.opacity = 1; clearTimeout(t); t = setTimeout(() => a.style.opacity = 0, ms); };
   const compartilha = async (txt, caminho) => {
     const base = C.url || (window.top === window && location.protocol !== 'file:' ? new URL('../../', location.href).href : '');
-    const full = txt + '\nJogos O Liberal' + (base ? '\n' + new URL('jogos/' + caminho + '/', base).href : '');
+    const full = txt + '\nJogos O Liberal' + (base ? '\n' + new URL('jogos/' + caminho + (caminho.includes('#') ? '' : '/'), base).href : '');
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches && window.top === window) return await navigator.share({ text: full }); await navigator.clipboard.writeText(full); aviso('Resultado copiado'); }
     catch (e) { if (e.name !== 'AbortError') aviso('Não deu para copiar'); } };
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   // expressões do LibBot: '' (normal), 'festa', 'triste' ou 'pensando'
   const rosto = h => MARCA + 'libbot-rosto' + (h ? '-' + h : '') + '.webp';
-  const fim = ({ titulo, texto, jogo, partilha, humor = 'festa' }) => { const p = placar(jogo); let d = $('fim'); if (!d) { d = document.createElement('dialog'); d.id = 'fim'; document.body.append(d); }
-    d.innerHTML = '<img class="rosto ' + humor + '" src="' + rosto(humor) + '" alt="LibBot"><h2></h2><p></p><div class="nums"><span><b>' + p.seq + '</b>sequência</span><span><b>' + p.melhor + '</b>melhor</span><span><b>' + p.vezes + '</b>jogados</span></div><div class="acoes"><button class="btn" id="cp">Compartilhar</button><button class="btn claro" id="fc">Fechar</button></div>';
-    d.querySelector('h2').textContent = titulo; d.querySelector('p').textContent = texto; $('cp').onclick = () => { d.close(); compartilha(partilha, jogo); }; $('fc').onclick = () => d.close(); if (!d.open) d.showModal(); };
+  const fim = ({ titulo, texto, jogo, partilha, humor = 'festa', caminho = jogo, extra }) => { const p = placar(jogo); let d = $('fim'); if (!d) { d = document.createElement('dialog'); d.id = 'fim'; document.body.append(d); }
+    d.innerHTML = '<img class="rosto ' + humor + '" src="' + rosto(humor) + '" alt="LibBot"><h2></h2><p></p><div class="nums"><span><b>' + p.seq + '</b>sequência</span><span><b>' + p.melhor + '</b>melhor</span><span><b>' + p.vezes + '</b>jogados</span></div><div class="acoes">' + (extra ? '<button class="btn" id="ex"></button>' : '') + '<button class="btn' + (extra ? ' claro' : '') + '" id="cp">Compartilhar</button><button class="btn claro" id="fc">Fechar</button></div>';
+    d.querySelector('h2').textContent = titulo; d.querySelector('p').textContent = texto; $('cp').onclick = () => { d.close(); compartilha(partilha, caminho); }; if (extra) { $('ex').textContent = extra.texto; $('ex').onclick = () => { d.close(); extra.acao(); }; } $('fc').onclick = () => d.close(); if (!d.open) d.showModal(); };
   document.querySelectorAll('[data-plataforma]').forEach(e => e.textContent = C.plataforma);
   document.querySelectorAll('[data-jornal]').forEach(e => e.textContent = C.jornal);
   document.querySelectorAll('[data-numero]').forEach(e => e.textContent = numero);

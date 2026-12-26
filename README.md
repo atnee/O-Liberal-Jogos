@@ -29,7 +29,7 @@ Depois, abra `http://localhost:8000`.
 - `config.js`: nome da plataforma, nome do jornal e endereço final.
 - `comum/base.css`: cores e estilo geral.
 - `comum/base.js`: data do desafio, sorteio do dia, sequência e compartilhamento.
-- `jogos/palavra/palavras.js`: palavras que podem ser sorteadas.
+- `jogos/palavra/palavras.js`: palavras que podem ser sorteadas. O modo de duas palavras abre em `/jogos/palavra/#2` e o de quatro em `/jogos/palavra/#4`.
 - `jogos/caca-palavras/temas.js`: temas e palavras.
 - `jogos/cruzadas/banco.js`: palavras e dicas das cruzadas. Depois de mexer, rode `node ferramentas/confere-cruzadas.mjs`, que aponta repetições, dicas que entregam a resposta e testa um ano de jogos.
 - `jogos/voo-do-guara/jogo.js`: a constante `CFG` controla gravidade, velocidade e tamanho dos vãos.

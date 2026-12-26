@@ -48,11 +48,11 @@ footer{background:var(--azul);color:#d5e3f8;padding:24px max(16px,calc(50vw - 60
 </style>
 <main><h2>Desafios de hoje</h2><p>Edição nº <span data-numero>1</span>. Os mesmos para todos os leitores, novos a cada meia-noite.</p><div class="cards" id="cards"></div><h2>Para jogar quando quiser</h2><p>Partidas rápidas, sem limite por dia.</p><div class="cards dois" id="livres"></div></main>
 <footer><img src="comum/marca/oliberal.png" alt="O Liberal"><p>A sequência e os recordes ficam guardados neste aparelho. Não é preciso criar conta.</p></footer>
-<script src="config.js?v=7c10a2d0"></script><script src="comum/base.js?v=fb5934da"></script>
+<script src="config.js?v=7c10a2d0"></script><script src="comum/base.js?v=2592ac58"></script>
 <script>{
 const I=Intervalo,q=s=>[...s].map(c=>c=='.'?'<i></i>':'<i>'+c+'</i>').join('');
 const cor=(s,m)=>[...s].map((c,i)=>'<i style="'+({v:'background:#157a5c;color:#fff',a:'background:#a3410f;color:#fff',n:'background:#fff'}[m[i]])+'">'+c+'</i>').join('');
-const J=[['palavra','Palavra do dia','Descubra a palavra de cinco letras em seis tentativas.','pal','--sol',cor('MANGACHUVA','nannnvvvvv')],
+const J=[['palavra','Palavra do dia','Descubra uma, duas ou quatro palavras ao mesmo tempo.','pal','--sol',cor('MANGACHUVA','nannnvvvvv')],
 ['sudoku','Sudoku','Três níveis por dia, do café rápido ao desafio longo.','sud','--menta',q('5.3..7.91.5.8..2')],
 ['cruzadas','Palavras cruzadas','Doze palavras por dia, com dicas da região e do jornal.','cru','--lilas',q('BOTO..N....CUIA.A...')],
 ['caca-palavras','Caça-palavras','Um tema por dia e oito palavras escondidas na grade.','cac','--coral',q('TUCUPIXRAEJOMAACÇGBSROIAPUML')]];

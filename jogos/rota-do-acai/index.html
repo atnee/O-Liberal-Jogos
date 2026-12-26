@@ -55,8 +55,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="tela"><h1 id="tit">Rota<br>do Açaí</h1>
  <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
 </div>
-<script src="../../config.js?v=7c10a2d0"></script><script src="../../comum/base.js?v=fb5934da"></script>
-<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=dae37741"></script>
+<script src="../../config.js?v=7c10a2d0"></script><script src="../../comum/base.js?v=2592ac58"></script>
+<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=191e6dee"></script><script src="cena3d.js?v=ac1c3f71"></script>
 <script>
 // ===== Ajustes fáceis de mudar =====
 const CFG={duracaoDia:90,metaInicial:40,metaPorDia:9,metaMax:78,velMax:205,velPorDia:5,
@@ -91,12 +91,12 @@ function ambiente(t){
 const el=(x,c,a,b,w,h)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()};
 // Tipos de veículo sorteados: t aponta para a lista TIPOS em veiculos3d.js. Os carros aparecem mais.
 const VE=[0,1,2,3,4,5,0,1,2,3,6,6,7,8,8].map(t=>({t,L:Veic.TIPOS[t].L,w:Veic.TIPOS[t].w}));
-const CEU={},ORIG={};
+const CEU={},ORIG={},NOMES=['manha','dia','chuva','tarde','noite'];let vez=0;
 const carrega=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='img/'+u+'.webp'});
 // copia para canvas antes da partida: evita a travada de decodificar imagem no meio do jogo
 const copia=(i,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(i,0,0,w,h);return c};
-const pronto=Promise.all(['manha','dia','chuva','tarde','noite'].map(async n=>{ORIG[n]=await carrega('ceu-'+n)})).then(ajusta);
-function ajusta(){const h=Math.min(560,Math.round(HZ*1.04*nitido));for(const n of['manha','dia','chuva','tarde','noite']){const i=ORIG[n];if(i)CEU[n]=copia(i,Math.round(i.width*h/i.height),h)}}
+const pronto=Promise.all(NOMES.map(async n=>{ORIG[n]=await carrega('ceu-'+n)})).then(ajusta);
+function ajusta(){const h=Math.min(560,Math.round(HZ*1.04*nitido));for(const n of NOMES){const i=ORIG[n];if(i)CEU[n]=copia(i,Math.round(i.width*h/i.height),h)}}
 // ===== Traçado da estrada: curvatura e altura a cada 4 metros, sorteadas à medida que se avança
 const PASSO=4,NN=1024,CU=new Float32Array(NN),AL=new Float32Array(NN);let feitoAte=0,cuA=0,cuT=0,inc=0,incT=0,alt=0,resta=0;
 function estrada(){feitoAte=0;cuA=cuT=inc=incT=alt=0;resta=30;traca(0)}
@@ -182,6 +182,8 @@ function desenha(tm,dt=0){
  const f=i=>i==5?.4:1;if(E.k<1)ceu(NS[E.pr],(1-E.k)*f(E.pr));ceu(NS[E.i],E.k*f(E.i));
  // serra e mata ao longe
  for(const[ci,amp,b]of[[2,.13,.07],[3,.1,.03]]){g.fillStyle=C[ci];g.beginPath();g.moveTo(-20,HZ+8);const st=ci==2?14:7;for(let x=-20;x<=W+20+st;x+=st){const u=(x+S.bg*(ci==2?.85:1))/M;g.lineTo(x,HZ-M*(b+amp*(ci==2?(.5+.5*Math.sin(u*1.7))*(.6+.4*Math.sin(u*.63+1)):.35+.3*Math.sin(u*5)+.25*Math.abs(Math.sin(u*17)))))}g.lineTo(W+20,HZ+8);g.fill()}
+ // mantém os cinco céus na memória de vídeo: um ponto de cada, por rodízio, coberto logo abaixo
+ const res=CEU[NOMES[vez=(vez+1)%NOMES.length]];if(res)g.drawImage(res,0,HZ+2,1,1);
  g.fillStyle=E.horiz;g.fillRect(0,HZ,W,GH);
  if(E.neb>.02){q=g.createLinearGradient(0,HZ-M*.4,0,HZ+GH*.5);const n=E.chuva>.3?'170,188,186':'214,219,217';q.addColorStop(0,`rgba(${n},0)`);q.addColorStop(.38,`rgba(${n},${.92*E.neb})`);q.addColorStop(1,`rgba(${n},0)`);g.fillStyle=q;g.fillRect(-20,HZ-M*.4,W+40,GH*.5+M*.4)}
  Cena.desenha(tm,dt);
@@ -227,18 +229,20 @@ for(const n of['pointerup','pointercancel','lostpointercapture'])c3.addEventList
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{ptr.clear();for(const k in tec)tec[k]=0;pausa()});
 document.addEventListener('visibilitychange',()=>document.hidden&&pausa());
-let nit=1.75;function tam(){const d=Math.min(devicePixelRatio||1,nit);W=innerWidth;H=innerHeight;nitido=d;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);HZ=Math.round(H*.42);R=Math.min(W*.92,H*.86);V=R/7;Cena.tamanho(W,H,HZ,V,d);clearTimeout(tam.t);tam.t=setTimeout(ajusta,150)}
+let nit=1.75;function tam(){const mudou=W!=innerWidth||H!=innerHeight,d=Math.min(devicePixelRatio||1,nit);W=innerWidth;H=innerHeight;nitido=d;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);HZ=Math.round(H*.42);R=Math.min(W*.92,H*.86);V=R/7;Cena.tamanho(W,H,HZ,V,d);if(mudou){clearTimeout(tam.t);tam.t=setTimeout(ajusta,150)}} // refaz os céus só se a tela mudou de tamanho: é pesado demais para o meio da corrida
 let tem3d=true;try{Cena.inicia(c3)}catch(e){console.error(e);tem3d=false}
 addEventListener('resize',tam);tam();
 const hud={};const poe=(i,v)=>{if(hud[i]!==v){hud[i]=v;$(i).textContent=v}};
 function painel(){poe('dia','Dia '+S.dia);poe('fase',E.nome);poe('mt',S.ok?'Bônus':'Faltam');poe('falta',S.ok?'+'+(S.feitos-S.meta<0?0:S.feitos-S.meta):S.meta-S.feitos);poe('met',br(S.pos)+' m');poe('vel',Math.round(S.v/5)*5);$('bi').style.transform=`scaleX(${cl(S.t,0,1)})`}
-let ult=0,sua=1/60,soma=0,cont=0;
+let ult=0,sua=1/60,soma=0,cont=0,prepara=[];
 function quadro(ms){const bruto=Math.min(.05,(ms-ult)/1000||0);ult=ms;sua+=(bruto-sua)*.25;const dt=Math.abs(bruto-sua)<.012?sua:bruto; // passo suavizado: movimento uniforme
- // se o aparelho não acompanha, baixa a nitidez em vez de travar
- if(modo=='jogo'){soma+=bruto;if(++cont==50){if(soma/50>.0205&&nit>1&&(devicePixelRatio||1)>1){nit=Math.min(nit,devicePixelRatio)-.35;if(nit<1)nit=1;tam()}soma=cont=0}}
+ // prepara uma fase do dia por quadro antes de liberar o botão; o desenho normal, logo abaixo, cobre o resultado
+ if(prepara.length){ambiente(prepara.shift());desenha(0);Cena.aquece();if(!prepara.length)$('ir').disabled=false}
+ // se o aparelho não acompanha, baixa a nitidez em vez de travar. Mede já na tela inicial e vai direto ao valor certo, para não mexer na corrida
+ else if(modo=='jogo'||modo=='menu'){soma+=bruto;if(++cont==50){const m=soma/50,a=Math.min(nit,devicePixelRatio||1);if(m>.0205&&a>1){nit=Math.max(1,Math.min(a-.25,a*Math.sqrt(.0165/m)));tam()}soma=cont=0}}
  ambiente(modo=='menu'?.62:S.t);
  if(modo=='jogo'||modo=='menu'){dirige(dt);if(modo=='jogo'&&E.i!=S.fase){if(S.fase>=0&&E.i)fala(['','Meio-dia','Chuva! Pista lisa','Pôr do sol','Noite: olho nas lanternas','Neblina na pista'][E.i],1.6);S.fase=E.i}}
  if(mt>0&&(mt-=dt)<=0)$('msg').style.opacity=0;
  desenha(ms/1000,modo=='jogo'||modo=='menu'?dt:0);if(modo=='jogo')painel();motor();requestAnimationFrame(quadro)}
-menu();$('ir').disabled=true;pronto.then(()=>{if(!tem3d){$('txt').textContent='Este navegador não consegue mostrar a pista em 3D. Tente atualizar o navegador ou abrir em outro aparelho.';return}ambiente(.62);desenha(0);Cena.aquece();$('ir').disabled=false});requestAnimationFrame(quadro);
+menu();$('ir').disabled=true;pronto.then(()=>{if(!tem3d){$('txt').textContent='Este navegador não consegue mostrar a pista em 3D. Tente atualizar o navegador ou abrir em outro aparelho.';return}prepara=FASES.map(f=>f[0]+.06)});requestAnimationFrame(quadro);
 </script></body></html>

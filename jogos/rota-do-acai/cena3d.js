@@ -87,8 +87,9 @@ function preparaVeic(){MV=matVeic();const gh=new T.PlaneGeometry(1.5,1.5);const 
  mPisca=new T.MeshBasicMaterial({color:'#ffb020',fog:false});for(const m of MOLDES)m.gp=new T.BoxGeometry(.2,.14,.08);
  // luz dos faróis do trânsito no chão, à noite
  mPocaF=new T.MeshBasicMaterial({map:texB,color:'#ffe2a0',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false});for(const m of MOLDES)m.gf=chao(4.6,13)}
-function pega(q){let v=LIVRES[q].pop();if(!v){const m=MOLDES[q];v=monta(m.M,m.b);v.q=q;v.w=m.t.w;v.L=m.t.L;const l=m.M.luzes[m.M.luzes.length-1];v.pis=[-1,1].map(s=>{const o=new T.Mesh(m.gp,mPisca);o.position.set(s*Math.max(.18,Math.abs(l[0])+.12),l[1]+.17,l[2]);o.visible=false;v.c.add(o);return o});v.far=new T.Mesh(m.gf,mPocaF);v.far.position.set(0,.05,-m.t.L-6);v.far.renderOrder=1;v.g.add(v.far)}v.g.visible=true;return v}
-function solta1(c){if(c.v){c.v.g.visible=false;LIVRES[c.v.q].push(c.v);c.v=null}}
+function pega(q){let v=LIVRES[q].pop();if(!v){const m=MOLDES[q];v=monta(m.M,m.b);v.q=q;v.w=m.t.w;v.L=m.t.L;const l=m.M.luzes[m.M.luzes.length-1];v.pis=[-1,1].map(s=>{const o=new T.Mesh(m.gp,mPisca);o.position.set(s*Math.max(.18,Math.abs(l[0])+.12),l[1]+.17,l[2]);o.visible=false;v.c.add(o);return o});v.far=new T.Mesh(m.gf,mPocaF);v.far.position.set(0,.05,-m.t.L-6);v.far.renderOrder=1;v.g.add(v.far)}cena.add(v.g);v.g.visible=true;return v}
+// veículo guardado sai da cena: não custa nada enquanto espera a vez
+function solta1(c){if(c.v){cena.remove(c.v.g);LIVRES[c.v.q].push(c.v);c.v=null}}
 let usados=new Set();
 function transito(dt){const vivos=new Set(S.carros);for(const c of usados)if(!vivos.has(c)){solta1(c);usados.delete(c)}
  for(const c of S.carros){const d=D0+c.z,longe=d>420||d+c.q.L<.5; // só some quando a frente também já passou da câmera
@@ -149,8 +150,10 @@ function inicia(canvas){R=new T.WebGLRenderer({canvas,antialias:true,alpha:true,
  const g=new T.BufferGeometry();for(const[n,k]of[['position',3],['tam',1],['cor',4]])g.setAttribute(n,new T.BufferAttribute(new Float32Array(NP*k),k).setUsage(T.DynamicDrawUsage));
  pp=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{f:{value:1}},vertexShader:'attribute float tam;attribute vec4 cor;varying vec4 c;uniform float f;void main(){c=cor;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=tam*f/max(1.,-p.z);}',fragmentShader:'varying vec4 c;void main(){float r=length(gl_PointCoord-.5)*2.;float a=c.a*smoothstep(1.,.15,r);if(a<.01)discard;gl_FragColor=vec4(c.rgb,a);\n#include <colorspace_fragment>\n}'}));pp.frustumCulled=false;pp.renderOrder=4;cena.add(pp);
  const gc=new T.BufferGeometry();gc.setAttribute('position',new T.BufferAttribute(new Float32Array(NC*6),3).setUsage(T.DynamicDrawUsage));chuva=new T.LineSegments(gc,new T.LineBasicMaterial({color:'#e2f1f4',transparent:true,opacity:.4,fog:false}));chuva.frustumCulled=false;chuva.renderOrder=5;cena.add(chuva);pronta=true}
-// desenha uma vez cada modelo antes da partida: o navegador prepara tudo e o jogo não engasga na primeira ultrapassagem
-function aquece(){const L=[];MOLDES.forEach((m,q)=>{for(let i=0;i<(q<6?2:3);i++){const v=pega(q);v.g.position.set((q-4)*3,0,-40-i*12);v.pis.forEach(p=>p.visible=true);L.push(v)}});bug.g.visible=true;luzF.intensity=1;R.compile(cena,cam);R.render(cena,cam);for(const v of L){v.g.visible=false;v.pis.forEach(p=>p.visible=false);LIVRES[v.q].push(v)}}
+// Desenha uma vez cada modelo antes da partida, na fase que estiver em E. index.html chama em todas as fases:
+// assim a chuva, as luzes da noite e os veículos já estão prontos quando aparecem e o jogo não engasga.
+function aquece(){const L=[];MOLDES.forEach((m,q)=>{for(let i=0;i<6;i++){const v=pega(q);v.g.position.set((q-4)*3,0,-40-i*12);v.pis.forEach(p=>p.visible=true);v.far.visible=true;for(const h of v.hs)h.visible=true;L.push(v)}});bug.g.visible=true;luzF.intensity=1;R.compile(cena,cam);R.render(cena,cam);const gl=R.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); // espera a placa de vídeo terminar
+ for(const v of L){cena.remove(v.g);v.pis.forEach(p=>p.visible=false);LIVRES[v.q].push(v)}}
 // mesma perspectiva do céu: horizonte em HZ, V pontos por metro no pé da tela
 function tamanho(w,h,hz,v,d){if(!pronta)return;R.setPixelRatio(d);R.setSize(w,h,false);F=K*v;cam.h=(h-hz)/v;const c=1-2*hz/h,n=1,f=1600;cam.projectionMatrix.set(2*F/w,0,0,0, 0,2*F/h,-c,0, 0,0,-(f+n)/(f-n),-2*f*n/(f-n), 0,0,-1,0);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();pp.material.uniforms.f.value=F*d}
 const corA=new T.Color(),corB=new T.Color();

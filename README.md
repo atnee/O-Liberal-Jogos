@@ -65,3 +65,7 @@ As logos e o LibBot ficam em `comum/marca` e pertencem ao Grupo O Liberal. O azu
 ## Expressões do LibBot
 
 As versões `-festa`, `-triste` e `-pensando` em `comum/marca` foram feitas a partir da imagem original com `ferramentas/libbot/expressoes.py`, que muda só os olhos e a boca. Se o jornal enviar poses oficiais, basta trocar os arquivos mantendo os nomes.
+
+## Antes de publicar uma mudança
+
+Rode `python ferramentas/versao.py` na raiz do site. Ele marca os arquivos `.js` e `.css` com a versão do conteúdo, para o navegador do leitor não misturar uma página nova com um arquivo antigo.

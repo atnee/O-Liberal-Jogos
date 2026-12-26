@@ -33,7 +33,7 @@ Depois, abra `http://localhost:8000`.
 - `jogos/caca-palavras/temas.js`: temas e palavras.
 - `jogos/cruzadas/banco.js`: palavras e dicas das cruzadas.
 - `jogos/voo-do-guara/jogo.js`: a constante `CFG` controla gravidade, velocidade e tamanho dos vãos.
-- `jogos/rota-do-acai/index.html`: a constante `CFG` controla meta, velocidade e duração do dia.
+- `jogos/rota-do-acai/index.html`: a constante `CFG` controla meta, velocidade, duração do dia, distância entre as fileiras de carros, curvas e subidas. As imagens do Buggy e dos céus ficam na pasta `img`.
 
 ## Como os desafios diários funcionam
 
@@ -49,3 +49,7 @@ O número da edição é contado a partir de `inicio`, em `config.js`, e serve d
 - Lista de tentativas aceitas: `an-array-of-portuguese-words` (MIT).
 - QR Code: `qrcode-generator`, de Kazuhiko Arase (MIT).
 - Fontes: Lilita One e Nunito, via Google Fonts.
+
+## Como os céus foram gerados
+
+A pasta `ferramentas/ceu` tem o gerador das nuvens (C e Python). Ele não é usado pelo site: serve só para refazer as imagens com outra luz ou quantidade de nuvens.

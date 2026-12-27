@@ -1,9 +1,16 @@
 {
 const I = Intervalo, $ = I.$, N = 11, sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), r = I.sorteio('caca' + I.numero);
 const [tema, lista] = TEMAS[(I.numero - 1) % TEMAS.length], PAL = lista.split(' '), DIR = [[1, 0], [0, 1], [1, 1], [1, -1]];
+// Palavras impróprias formadas por acaso, em qualquer direção. Passando q, olha só os trechos que cruzam essa casa.
+// Trechos dentro de uma única palavra escondida não contam (há sílabas inocentes, como em tucupi).
+function feia(g, pos, q = -1) { for (let a = 0; a < N * N; a++) { if (!g[a]) continue; const X = a % N, Y = a / N | 0; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) { if (!dx && !dy) continue;
+  if (q >= 0) { const u = q % N - X, v = (q / N | 0) - Y, n = Math.max(Math.abs(u), Math.abs(v)); if (u !== dx * n || v !== dy * n) continue; }
+  let t = '', c = []; for (let x = X, y = Y; x >= 0 && x < N && y >= 0 && y < N && g[y * N + x]; x += dx, y += dy) { t += g[y * N + x]; c.push(y * N + x); if (t.length > 1 && (q < 0 || c.includes(q)) && Improprias.nunca(t) && !pos.some(w => c.every(z => w.includes(z)))) return true; } } } return false; }
 function monta() { for (;;) { const g = Array(N * N).fill(''), pos = []; const ok = PAL.map((p, i) => [sem(p), i]).sort((a, b) => b[0].length - a[0].length).every(([p, i]) => {
   for (let t = 0; t < 300; t++) { const [dx, dy] = DIR[Math.floor(r() * 4)], x = Math.floor(r() * N), y = Math.floor(r() * N), fx = x + dx * (p.length - 1), fy = y + dy * (p.length - 1); if (fx >= N || fy < 0 || fy >= N) continue; const c = [...p].map((_, k) => (y + dy * k) * N + x + dx * k); if (c.every((q, k) => !g[q] || g[q] === p[k])) { c.forEach((q, k) => g[q] = p[k]); pos[i] = c; return true; } } return false; });
-  if (ok) { const l = 'AAAEEEIOOUBCDFGLMNPRSTV'; return { g: g.map(c => c || l[Math.floor(r() * l.length)]), pos }; } } }
+  if (!ok || feia(g, pos)) continue; const l = [...'AAAEEEIOOUBCDFGLMNPRSTV'];
+  // cada letra de enchimento é trocada até não formar nada impróprio com as vizinhas
+  if (g.every((c, q) => c || I.embaralha(l, r).some(x => { g[q] = x; if (!feia(g, pos, q)) return true; g[q] = ''; }))) return { g, pos }; } }
 const { g, pos } = monta(); let E = I.le('caca', {}); if (E.dia !== I.numero) E = { dia: I.numero, k: [], ini: 0, t: 0 };
 $('tm').textContent = tema; $('lt').innerHTML = g.map(c => `<i>${c}</i>`).join('');
 const xy = i => [i % N, i / N | 0], linha = (a, b, c = '') => { const [x, y] = xy(a), [u, v] = xy(b); return `<line class="${c}" x1="${x + .5}" y1="${y + .5}" x2="${u + .5}" y2="${v + .501}"/>`; };

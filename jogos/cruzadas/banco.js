@@ -596,7 +596,7 @@ calendário|Mostra os dias e os meses do ano
 neto|Filho do filho
 sogra|Mãe do marido ou da esposa
 noiva|Usa véu e grinalda
-bebê|Usa fralda e chupeta
+bebê|Usa fralda e mamadeira
 amor|Sentimento celebrado pelos namorados
 saudade|Falta que alguém faz
 alegria|Contrário de tristeza

@@ -39,6 +39,12 @@ Depois, abra `http://localhost:8000`.
 
 O número da edição é contado a partir de `inicio`, em `config.js`, e serve de semente do sorteio. Assim, todos os leitores recebem o mesmo desafio sem precisar de servidor. Depois do lançamento, não mude `inicio` nem as listas de palavras: a ordem dos dias mudaria.
 
+## Palavras impróprias
+
+`comum/improprias.js` guarda, em código, as palavras que nunca podem aparecer. A Palavra do dia recusa essas tentativas, e o Caça-palavras impede que as letras de enchimento formem alguma delas, em qualquer direção. Palavras de duplo sentido podem ser tentadas pelo leitor, mas o jogo nunca as sorteia.
+
+Depois de mexer em qualquer lista de palavras, rode `node ferramentas/confere-palavras.mjs`. Ele confere respostas, temas, cruzadas, dicas e três anos de grades. Para bloquear mais uma palavra: `node ferramentas/confere-palavras.mjs --bloquear palavra`.
+
 ## Limitações atuais
 
 - Sequências e recordes ficam só no aparelho do leitor. Ranking entre leitores exige servidor.

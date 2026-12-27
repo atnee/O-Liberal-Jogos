@@ -9,7 +9,8 @@ function sorteia(m, fora) { const dias = Math.floor(TODAS.length / m), v = I.emb
   for (const p of [...v.slice(i, i + m), ...v.slice((i + (v.length >> 1)) % v.length), ...v]) if (r.length < m && !fora.includes(p) && !r.includes(p)) r.push(p); return r; }
 const DIA = { 1: [umaDoDia] }; DIA[2] = sorteia(2, DIA[1]); DIA[4] = sorteia(4, [...DIA[1], ...DIA[2]]);
 
-let m, certas, alvos, E, atual = '';
+let m, certas, alvos, E, atual, pos; // atual: as cinco casas da linha; pos: casa selecionada (5 = linha completa, nenhuma)
+const limpa = () => { atual = Array(5).fill(''); pos = 0; };
 const chave = n => 'palavra' + (n > 1 ? n : ''), le = n => { const s = I.le(chave(n), {}); return s.dia === I.numero && Array.isArray(s.t) ? s : { dia: I.numero, t: [] }; };
 const achou = k => E.t.indexOf(alvos[k]), venceu = () => alvos.every((_, k) => achou(k) >= 0), acabou = () => venceu() || E.t.length >= MODOS[m].t;
 const feito = n => { const t = le(n).t; return t.length >= MODOS[n].t || DIA[n].every(p => t.includes(sem(p))); };
@@ -21,8 +22,8 @@ $('md').innerHTML = Object.entries(MODOS).map(([n, o]) => `<button data-m="${n}"
 function pinta() {
   const nomes = { v: 'lugar certo', a: 'outro lugar', n: 'não tem' }, tec = alvos.map(() => ({}));
   $('gr').innerHTML = alvos.map((alvo, k) => { const fim = achou(k); let h = '';
-    for (let l = 0; l < MODOS[m].t; l++) { const vale = fim < 0 || l <= fim, p = !vale ? '' : E.t[l] ?? (l === E.t.length ? atual : ''), n = vale && E.t[l] ? nota(p, alvo) : [];
-      for (let i = 0; i < 5; i++) { const letra = l === fim ? certas[k][i] : p[i] || ''; h += `<i class="${n[i] || (p[i] ? 'c' : l > E.t.length ? 'fut' : '')}"${n[i] ? ` aria-label="${letra}, ${nomes[n[i]]}"` : ''}>${letra}</i>`; if (n[i] && tec[k][p[i]] !== 'v' && !(tec[k][p[i]] === 'a' && n[i] === 'n')) tec[k][p[i]] = n[i]; } }
+    for (let l = 0; l < MODOS[m].t; l++) { const vale = fim < 0 || l <= fim, viva = vale && l === E.t.length && !acabou(), p = !vale ? '' : E.t[l] ?? (viva ? atual : ''), n = vale && E.t[l] ? nota(p, alvo) : [];
+      for (let i = 0; i < 5; i++) { const letra = l === fim ? certas[k][i] : p[i] || ''; h += `<i class="${n[i] || (p[i] ? 'c' : l > E.t.length ? 'fut' : '')}${viva ? ' t' : ''}${viva && i === pos ? ' s' : ''}"${viva ? ` data-i="${i}" role="button" aria-label="Casa ${i + 1}, ${letra || 'vazia'}"` : ''}${n[i] ? ` aria-label="${letra}, ${nomes[n[i]]}"` : ''}>${letra}</i>`; if (n[i] && tec[k][p[i]] !== 'v' && !(tec[k][p[i]] === 'a' && n[i] === 'n')) tec[k][p[i]] = n[i]; } }
     return `<div class="q${fim >= 0 ? ' ok' : ''}" role="group" aria-label="${m > 1 ? `Palavra ${k + 1} de ${m}${fim >= 0 ? ', descoberta' : ''}` : 'Tentativas'}">${h}</div>`; }).join('');
   // Com uma palavra, a tecla toda muda de cor. Com duas ou quatro, a faixa embaixo da letra tem um trecho para cada palavra.
   const cor = { v: '#157a5c', a: '#d9661f', n: '#8b98ad' };
@@ -42,19 +43,22 @@ function resultado() {
 }
 function tecla(k) {
   if (acabou()) return;
-  if (k === 'Backspace') atual = atual.slice(0, -1);
-  else if (k === 'Enter') { if (atual.length < 5) return I.aviso('Faltam letras'); if (!aceitas.has(atual)) return I.aviso('Não conheço essa palavra'); if (m > 1 && E.t.includes(atual)) return I.aviso('Você já tentou essa');
-    E.t.push(atual); atual = ''; I.grava(chave(m), E); if (acabou()) { I.registra(MODOS[m].placar, venceu()); const era = m; setTimeout(() => era === m && resultado(), 700); } }
-  else if (/^[a-z]$/.test(k) && atual.length < 5) atual += k;
+  if (k === 'Backspace') { if (pos > 4 || !atual[pos]) pos = Math.max(0, pos - 1); atual[pos] = ''; }
+  else if (k === 'ArrowLeft') pos = Math.max(0, pos - 1);
+  else if (k === 'ArrowRight') pos = Math.min(4, pos + 1);
+  else if (k === 'Enter') { const p = atual.join(''); if (p.length < 5) return I.aviso('Faltam letras'); if (Improprias.nunca(p)) return I.aviso('Essa palavra não vale aqui'); if (!aceitas.has(p)) return I.aviso('Não conheço essa palavra'); if (m > 1 && E.t.includes(p)) return I.aviso('Você já tentou essa');
+    E.t.push(p); limpa(); I.grava(chave(m), E); if (acabou()) { I.registra(MODOS[m].placar, venceu()); const era = m; setTimeout(() => era === m && resultado(), 700); } }
+  else if (/^[a-z]$/.test(k) && pos < 5) { atual[pos] = k; pos++; if (pos > 4) { const v = atual.indexOf(''); if (v >= 0) pos = v; } } // no fim da linha, volta para a casa que ficou vazia
   pinta();
 }
-function entra(n) { m = n; certas = DIA[m]; alvos = certas.map(sem); E = le(m); atual = ''; document.body.dataset.m = m; try { history.replaceState(null, '', m > 1 ? '#' + m : location.pathname + location.search); } catch {} pinta(); scrollTo(0, 0); }
+function entra(n) { m = n; certas = DIA[m]; alvos = certas.map(sem); E = le(m); limpa(); document.body.dataset.m = m; try { history.replaceState(null, '', m > 1 ? '#' + m : location.pathname + location.search); } catch {} pinta(); scrollTo(0, 0); }
 const doEndereco = () => { const n = +location.hash.replace(/\D/g, ''); return MODOS[n] ? n : 1; };
 
 $('tc').onclick = e => { const b = e.target.closest('button'); if (b) { tecla(b.dataset.k); b.blur(); } };
+$('gr').onclick = e => { const c = e.target.closest('[data-i]'); if (c) { pos = +c.dataset.i; pinta(); } };
 $('md').onclick = e => { const b = e.target.closest('button'); if (b) { entra(+b.dataset.m); b.blur(); } };
 addEventListener('hashchange', () => entra(doEndereco()));
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; if (e.key === 'Enter' && e.target.tagName === 'BUTTON') return; const k = e.key.length === 1 ? sem(e.key) : e.key; if (/^([a-z]|Enter|Backspace)$/.test(k)) { e.preventDefault(); tecla(k); } });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; if (e.key === 'Enter' && e.target.tagName === 'BUTTON') return; const k = e.key.length === 1 ? sem(e.key) : e.key; if (/^([a-z]|Enter|Backspace|ArrowLeft|ArrowRight)$/.test(k)) { e.preventDefault(); tecla(k); } });
 $('ver').onclick = resultado; $('aj').onclick = () => $('aju').showModal();
 entra(doEndereco()); if (!E.t.length && !['palavra', 'palavra2', 'palavra4'].some(p => I.placar(p).vezes)) $('aju').showModal();
 }

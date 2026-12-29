@@ -20,11 +20,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .p{background:#0a2c6be0;border-radius:14px;padding:7px 12px;line-height:1.1}
 .p small{display:block;font-size:13px}
 .p b{font:400 22px/1.1 "Lilita One",Impact,sans-serif;white-space:nowrap}
-#meta{flex:1}
+#meta{flex:1;position:relative}
 #bar{height:8px;border-radius:4px;background:#ffffff30;margin-top:5px;overflow:hidden}
 #bar i{display:block;height:100%;width:100%;background:var(--sol);transform-origin:left;transform:scaleX(0)}
-.met{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#0a2c6be0;border-radius:10px;padding:4px 12px;font-size:15px;line-height:1.2;white-space:nowrap}
-@media(min-width:600px){#meta{position:relative}.met{top:8px;left:auto;right:12px;transform:none;background:none;padding:0}}
+.met{position:absolute;top:8px;right:12px;font-size:15px;line-height:1.2;white-space:nowrap}
+/* celular em pé: o quadro da meta ganha uma linha só para ele, com a barra do dia larga e os metros dentro */
+@media(max-width:599px){#hud{flex-wrap:wrap}#hud .p:first-child{flex:1}#meta{order:9;flex:0 0 100%;padding:8px 14px 11px}#meta small{display:inline;font-size:16px;margin-right:7px}#meta b{font-size:24px}.met{top:11px;right:14px;font-size:17px}#bar{height:13px;border-radius:7px;margin-top:7px;background:#ffffff42}body #msg{top:max(21%,calc(152px + env(safe-area-inset-top,0px)))}}
 #hud button{pointer-events:auto;width:48px;min-height:48px;padding:0;border-radius:14px;background:#0a2c6be0;color:var(--creme);box-shadow:none;display:grid;place-items:center}
 #hud svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #msg{position:fixed;z-index:2;top:21%;left:16px;right:16px;text-align:center;font:400 clamp(26px,7vw,44px)/1.05 "Lilita One",Impact,sans-serif;-webkit-text-stroke:6px var(--azul);paint-order:stroke fill;opacity:0;transition:opacity .25s;pointer-events:none}

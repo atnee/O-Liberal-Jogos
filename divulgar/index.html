@@ -8,7 +8,7 @@
 @media print{.topo,label,input,#l .btn,main>p{display:none}}</style></head><body>
 <header class="topo"><a href="../"><img src="../favicon.png" alt=""><span><b data-plataforma></b><small>QR Codes para o impresso</small></span></a></header>
 <main><h1>QR Codes dos jogos</h1><p>Página de uso interno. Confira o endereço, baixe em SVG e teste com um celular antes de mandar para a gráfica.</p><label for="u">Endereço da plataforma</label><input id="u" type="url" placeholder="https://jogos.exemplo.com.br/"><div id="l"></div></main>
-<script src="../config.js?v=7c10a2d0"></script><script src="../comum/base.js?v=89e3f1e3"></script><script src="../comum/vendor/qrcode.js?v=79ec86f8"></script>
+<script src="../config.js?v=e7209397"></script><script src="../comum/base.js?v=2558ddce"></script><script src="../comum/vendor/qrcode.js?v=79ec86f8"></script>
 <script>{const P=[['','Todos os jogos'],['jogos/rota-do-acai/','Rota do Açaí'],['jogos/palavra/','Palavra do dia'],['jogos/sudoku/','Sudoku'],['jogos/caca-palavras/','Caça-palavras'],['jogos/cruzadas/','Palavras cruzadas'],['jogos/voo-do-guara/','Voo do Guará'],['jogos/jogo-da-velha/','Jogo da velha']],u=Intervalo.$('u'),l=Intervalo.$('l');
 u.value=CONFIG.url||new URL('../',location.href).href;
 const faz=()=>{l.textContent='';let b;try{b=new URL(u.value.endsWith('/')?u.value:u.value+'/')}catch{l.textContent='Digite um endereço completo, começando com https://';return}

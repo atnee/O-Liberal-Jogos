@@ -10,6 +10,8 @@
   const embaralha = (v, r) => { v = [...v]; for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; };
   const le = (k, p) => { try { return JSON.parse(localStorage.getItem('intervalo:' + k)) ?? p; } catch { return p; } };
   const grava = (k, v) => { try { localStorage.setItem('intervalo:' + k, JSON.stringify(v)); } catch {} };
+  // a data de início mudou: apaga o progresso e as sequências da contagem antiga, que se misturariam com a nova. Recordes ficam
+  if (le('inicio') !== C.inicio) { try { Object.keys(localStorage).filter(k => /^intervalo:(placar:|sudoku:|palavra|cruzadas$|caca$)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {} grava('inicio', C.inicio); }
   const placar = j => { const p = le('placar:' + j, { dia: 0, seq: 0, melhor: 0, vezes: 0 }); return { ...p, seq: p.dia >= numero - 1 ? p.seq : 0, hoje: p.dia === numero }; };
   // conta uma vez por dia; perder o desafio zera a sequência
   const registra = (j, venceu = true) => { const p = placar(j); if (p.hoje) return p; p.vezes++; p.seq = venceu ? p.seq + 1 : 0; p.melhor = Math.max(p.melhor, p.seq); p.dia = numero; grava('placar:' + j, { dia: p.dia, seq: p.seq, melhor: p.melhor, vezes: p.vezes }); return placar(j); };

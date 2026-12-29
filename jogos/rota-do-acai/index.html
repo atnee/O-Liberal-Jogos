@@ -41,6 +41,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #cx .n b{display:block;font:400 32px/1.1 "Lilita One",Impact,sans-serif;color:var(--sol)}
 #cx .b{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #cop{background:var(--creme);box-shadow:0 5px 0 #b9a779}
+#rk{margin-top:8px!important}
 #vt{display:inline-block;padding:14px 14px 0;color:var(--creme)}
 @media(max-width:400px){#cx .n b{font-size:26px}}
 @media(max-height:480px){#lb{display:none}#tela{padding-top:12px;padding-bottom:12px}#tela h1{font-size:44px}#cx{max-width:620px;padding:12px 18px 16px}#cx p{margin-bottom:8px}}
@@ -56,9 +57,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </div>
 <div id="msg" role="status"></div>
 <div id="tela"><h1 id="tit">Rota<br>do Açaí</h1>
- <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
+ <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><button id="rk" class="rk">Ranking</button><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
 </div>
-<script src="../../config.js?v=e7209397"></script><script src="../../comum/base.js?v=2558ddce"></script>
+<script src="../../config.js?v=e7209397"></script><script src="../../comum/base.js?v=2558ddce"></script><script src="../../comum/improprias.js?v=22591371"></script><script src="../../comum/ranking.js?v=45918a9d"></script>
 <script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=2732d550"></script><script src="cena3d.js?v=789be610"></script>
 <script>
 // ===== Ajustes fáceis de mudar =====
@@ -219,7 +220,8 @@ function menu(){modo='menu';abre('Rota<br>do Açaí',`Ultrapasse ${CFG.metaInici
 function comeca(){if(cedo())return;som();A&&A.resume();if(modo=='dia')segue();else if(modo!='pausa'){novo();rec0={...REC,p:best};fala(`Dia 1: ultrapasse ${S.meta}`,2.2)}ptr.clear();for(const k in tec)tec[k]=0;modo='jogo';$('tela').hidden=true;$('hud').hidden=false;$('ir').blur()}
 function pausa(){if(modo!='jogo')return;modo='pausa';abre('Pausa',jeito,'Continuar',0,'pensando')}
 function fim(){modo='fim';const d=S.dia-(S.ok?0:1),r=guarda(d);
- abre(S.ok?'Boa<br>corrida!':'Fim<br>da rota',`${S.ok?`Você ultrapassou ${S.total} veículos.`:`Faltaram ${S.meta-S.feitos} para a meta do dia ${S.dia}.`} ${r||recorde()}`,'Jogar de novo',numeros([[d,d==1?'dia completo':'dias completos'],[br(S.pos),'metros'],[br(S.pontos),'pontos']]),r||S.ok?'festa':'triste')}
+ abre(S.ok?'Boa<br>corrida!':'Fim<br>da rota',`${S.ok?`Você ultrapassou ${S.total} veículos.`:`Faltaram ${S.meta-S.feitos} para a meta do dia ${S.dia}.`} ${r||recorde()}`,'Jogar de novo',numeros([[d,d==1?'dia completo':'dias completos'],[br(S.pos),'metros'],[br(S.pontos),'pontos']]),r||S.ok?'festa':'triste');const pt=S.pontos;setTimeout(()=>modo=='fim'&&Ranking.fim('rota-do-acai',pt),900)}
+$('rk').onclick=()=>{if(!cedo())Ranking.mostra('rota-do-acai')};
 $('ir').onclick=comeca;$('pau').onclick=pausa;
 $('som').onclick=()=>{mudo=!mudo;$('onda').style.display=mudo?'none':'';$('som').blur()};
 $('cop').onclick=()=>{if(cedo())return;if(modo=='dia')return fim();const d=S.dia-(S.ok?0:1);Intervalo.compartilha(`Percorri ${br(S.pos)} metros${d?` e completei ${Intervalo.plural(d,'dia','dias')}`:''} na Rota do Açaí. Consegue ir mais longe?`,'rota-do-acai')};

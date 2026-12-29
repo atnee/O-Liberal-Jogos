@@ -45,6 +45,10 @@ O número da edição é contado a partir de `inicio`, em `config.js`, e serve d
 
 Depois de mexer em qualquer lista de palavras, rode `node ferramentas/confere-palavras.mjs`. Ele confere respostas, temas, cruzadas, dicas e três anos de grades. Para bloquear mais uma palavra: `node ferramentas/confere-palavras.mjs --bloquear palavra`.
 
+## Ranking
+
+`comum/ranking.js` guarda os 20 melhores da Rota do Açaí e do Voo do Guará, com nome de até 10 letras, no aparelho do leitor. Os nomes passam pelo filtro de palavras impróprias. Um ranking único para todos os leitores exige um banco de dados.
+
 ## Limitações atuais
 
 - Sequências e recordes ficam só no aparelho do leitor. Ranking entre leitores exige servidor.

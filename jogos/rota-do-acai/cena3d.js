@@ -134,8 +134,10 @@ let chuva;const NC=320;
 function chove(tm){chuva.visible=E.chuva>.05;if(!chuva.visible)return;chuva.material.opacity=.42*E.chuva;const P=chuva.geometry.attributes.position,vz=S.v/3.6*.35+4;for(let i=0;i<NC;i++){const a=hash(i),b=hash(i+400),k=hash(i+800),t=calmo?k:(tm*(1.5+k*.6)+k*9)%1,z=-5-b*26,y=cam.h*2.1*(1-t)-1,l=.5+k*.4,x=(a-.5)*(14+b*34);P.setXYZ(i*2,x,y,z+t*vz*.5);P.setXYZ(i*2+1,x+.05,y+l,z+t*vz*.5-l*.35)}P.needsUpdate=true}
 
 // ===== Montagem
+// reflexos da lataria; refeitos se o celular liberar a placa de vídeo enquanto a página está em segundo plano
+function reflexo(){const pm=new T.PMREMGenerator(R);amb=pm.fromScene(new T.RoomEnvironment(),.04).texture;cena.environment=amb;pm.dispose()}
 function inicia(canvas){R=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0,0);R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;cena=new T.Scene();cam=new T.Camera();cam.matrixAutoUpdate=true;cena.fog=new T.Fog('#ffffff',120,760);
- const pm=new T.PMREMGenerator(R);amb=pm.fromScene(new T.RoomEnvironment(),.04).texture;cena.environment=amb;pm.dispose();texB=texBrilho();
+ reflexo();texB=texBrilho();
  SOL=new T.DirectionalLight('#fff',2);SOL.position.set(5,11,7);CEUL=new T.HemisphereLight('#fff','#666',1);luzF=new T.SpotLight('#ffe9b8',0,120,.55,.8,1);cena.add(SOL,CEUL,luzF,luzF.target);
  grama=malha([-75,-1.1,null,1.1,75],new T.MeshLambertMaterial({map:texGrama(),polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));pista=malha([-1.4,-.7,0,.7,1.4],new T.MeshStandardMaterial({map:texPista(),roughness:.95,metalness:0,envMapIntensity:.4,alphaTest:.5}));
  const V1=matPlanta(.0022),V2=matPlanta(.0007),V3=matPlanta(.09,true),F0=matPlanta(0);
@@ -171,4 +173,4 @@ function cenario(){for(const k in INST)INST[k].o.count=0;const pos=S.pos,ini=d=>
  for(const k in INST){const o=INST[k];o.o.instanceMatrix.needsUpdate=true;o.f.needsUpdate=true}}
 function desenha(tm,dt){if(!pronta)return;relog=tm;if(!calmo)uT.value=tm;tracado();const base=Math.floor(i00/12)*12;estica(grama,0,24,base);estica(pista,1,48,base);ambienteLuz();cenario();transito(dt);buggy(tm,dt);particulas(dt);chove(tm);
  const t=calmo||modo!='jogo'?0:S.tremor;cam.position.set((Math.random()-.5)*t*.35,cam.h+(Math.random()-.5)*t*.35,0);R.render(cena,cam)}
-return{inicia,aquece,tamanho,desenha,info:()=>R.info,get pronta(){return pronta}}})();
+return{inicia,reflexo,aquece,tamanho,desenha,info:()=>R.info,get pronta(){return pronta}}})();

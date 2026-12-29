@@ -22,7 +22,7 @@ function poe(d) {
   desf.push([[...E.g], [...E.a]]);
   if (!d) { E.g[s] = 0; E.a[s] = 0; } else if (anota) { E.g[s] = 0; E.a[s] ^= 1 << d; }
   else { E.g[s] = E.g[s] === d ? 0 : d; E.a[s] = 0; if (E.g[s]) for (let i = 0; i < 81; i++) if (visto(i, s)) E.a[i] &= ~(1 << d); }
-  if (E.g.every((x, i) => x === P.solucao[i])) { E.ok = true; I.registra('sudoku'); setTimeout(resultado, 400); } else if (E.g.every(Boolean)) I.aviso('Tem algum número fora do lugar');
+  if (E.g.every((x, i) => x === P.solucao[i])) { E.ok = true; I.registra('sudoku'); const era = nv; setTimeout(() => era === nv && resultado(), 400); } else if (E.g.every(Boolean)) I.aviso('Tem algum número fora do lugar');
   salva(); pinta();
 }
 function resultado() { const n = NV.find(x => x[0] === nv)[1]; I.fim({ jogo: 'sudoku', titulo: 'Resolvido!', texto: `Nível ${n.toLowerCase()} em ${tempo(E.t)}. Os outros níveis de hoje também estão abertos.`, partilha: `Sudoku nº ${I.numero}, nível ${n.toLowerCase()}: resolvi em ${tempo(E.t)}` }); }

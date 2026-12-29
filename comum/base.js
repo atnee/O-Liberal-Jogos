@@ -32,7 +32,8 @@
   document.querySelectorAll('#aju').forEach(d => d.insertAdjacentHTML('afterbegin', '<img class="rosto" src="' + MARCA + 'libbot-rosto.webp" alt="LibBot">'));
   // dentro de outra página (prévia), voltar fecha o jogo em vez de navegar
   if (window.parent !== window) document.querySelectorAll('[data-volta]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); parent.postMessage('intervalo:voltar', '*'); }));
-  // virou o dia com a página aberta: recarrega ao voltar para ela
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && new Date().toDateString() !== agora.toDateString()) location.reload(); });
+  // virou o dia com a página aberta: recarrega ao voltar para ela. Nos jogos livres não, para não perder a partida em andamento
+  const livre = /\/(rota-do-acai|voo-do-guara|jogo-da-velha)\//.test(location.pathname);
+  document.addEventListener('visibilitychange', () => { if (!livre && !document.hidden && new Date().toDateString() !== agora.toDateString()) location.reload(); });
   window.Intervalo = { numero, hoje, sorteio, embaralha, le, grava, placar, registra, aviso, compartilha, fim, rosto, plural, $ };
 })();

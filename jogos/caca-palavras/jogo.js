@@ -11,11 +11,11 @@ function monta() { for (;;) { const g = Array(N * N).fill(''), pos = []; const o
   if (!ok || feia(g, pos)) continue; const l = [...'AAAEEEIOOUBCDFGLMNPRSTV'];
   // cada letra de enchimento é trocada até não formar nada impróprio com as vizinhas
   if (g.every((c, q) => c || I.embaralha(l, r).some(x => { g[q] = x; if (!feia(g, pos, q)) return true; g[q] = ''; }))) return { g, pos }; } }
-const { g, pos } = monta(); let E = I.le('caca', {}); if (E.dia !== I.numero) E = { dia: I.numero, k: [], ini: 0, t: 0 };
+const { g, pos } = monta(); let E = I.le('caca', {}); if (E.dia !== I.numero) E = { dia: I.numero, k: [], ini: 0, t: 0 }; E.onde ??= {}; // onde: casas marcadas, quando não são as da palavra escondida
 $('tm').textContent = tema; $('lt').innerHTML = g.map(c => `<i>${c}</i>`).join('');
 const xy = i => [i % N, i / N | 0], linha = (a, b, c = '') => { const [x, y] = xy(a), [u, v] = xy(b); return `<line class="${c}" x1="${x + .5}" y1="${y + .5}" x2="${u + .5}" y2="${v + .501}"/>`; };
 let de = null, ate = null; const fim = () => E.k.length === PAL.length, tempo = t => `${t / 60 | 0} min ${t % 60} s`;
-function pinta() { $('tr').innerHTML = E.k.map(i => linha(pos[i][0], pos[i].at(-1))).join('') + (de != null ? linha(de, ate, 's') : ''); }
+function pinta() { $('tr').innerHTML = E.k.map(i => linha(...(E.onde[i] ?? [pos[i][0], pos[i].at(-1)]))).join('') + (de != null ? linha(de, ate, 's') : ''); }
 function listaPal() { $('ls').innerHTML = PAL.map((p, i) => `<li class="${E.k.includes(i) ? 'k' : ''}">${p}</li>`).join(''); $('ver').hidden = !fim(); }
 const casa = e => { const b = $('lt').getBoundingClientRect(), f = (v, a, t) => Math.max(0, Math.min(N - 1, Math.floor((v - a) / t * N))); return f(e.clientY, b.top, b.height) * N + f(e.clientX, b.left, b.width); };
 // prende o traço à direção reta mais próxima
@@ -23,7 +23,8 @@ function reta(a, b) { const [x, y] = xy(a), [u, v] = xy(b), dx = u - x, dy = v -
 function resultado() { I.fim({ jogo: 'caca-palavras', titulo: 'Achou todas!', texto: `Tema ${tema}, em ${tempo(E.t)}. Amanhã tem tema novo.`, partilha: `Caça-palavras nº ${I.numero}, tema ${tema}: achei as ${PAL.length} em ${tempo(E.t)}` }); }
 $('lt').onpointerdown = e => { if (fim()) return; try { $('lt').setPointerCapture(e.pointerId); } catch {} de = ate = casa(e); pinta(); };
 $('lt').onpointermove = e => { if (de != null) { ate = reta(de, casa(e)); pinta(); } };
-$('lt').onpointerup = () => { if (de == null) return; const i = pos.findIndex((c, k) => !E.k.includes(k) && ((c[0] === de && c.at(-1) === ate) || (c[0] === ate && c.at(-1) === de))); de = null;
+$('lt').onpointerup = () => { if (de == null) return; const [x, y] = xy(de), [u, v] = xy(ate), n = Math.max(Math.abs(u - x), Math.abs(v - y)), t = Array.from({ length: n + 1 }, (_, k) => g[(y + Math.sign(v - y) * k) * N + x + Math.sign(u - x) * k]), ida = t.join(''), volta = t.reverse().join('');
+  const i = PAL.findIndex((p, k) => !E.k.includes(k) && (sem(p) === ida || sem(p) === volta)); if (i >= 0) E.onde[i] = [de, ate]; de = null;
   if (i >= 0) { E.k.push(i); if (fim()) { I.registra('caca-palavras'); setTimeout(resultado, 500); } I.grava('caca', E); listaPal(); } pinta(); };
 $('lt').onpointercancel = () => { de = null; pinta(); };
 setInterval(() => { if (!fim() && !document.hidden && !document.querySelector('dialog[open]')) { E.t++; if (E.t % 5 === 0) I.grava('caca', E); } }, 1000);

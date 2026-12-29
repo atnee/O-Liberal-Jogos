@@ -38,3 +38,5 @@ dialog h2{font-size:32px}dialog p{margin:10px 0 16px}
 .acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .claro{background:var(--suave);color:var(--ink);box-shadow:0 4px 0 var(--linha)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-height:700px){dialog{padding:16px 18px}dialog .rosto{width:60px;margin:0 auto 4px}dialog h2{font-size:26px}dialog p{margin:6px 0 10px;font-size:16px;line-height:1.4}}
+@media(max-height:430px){dialog .rosto{display:none}}

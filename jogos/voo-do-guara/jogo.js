@@ -1,11 +1,12 @@
 // ===== Ajustes de dificuldade (a altura da cena vale 600)
 const CFG = { gravidade: 1450, impulso: 415, vel: 160, velMax: 235, vao: 190, vaoMin: 142, espaco: 245, larg: 64 };
 const I = Intervalo, $ = I.$, cv = $('c'), g = cv.getContext('2d'), CH = 540, calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let LW = 400, esc = 1, modo = 'menu', S, best = I.le('guara-recorde', 0), caiu = 0;
+let LW = 400, esc = 1, modo = 'menu', S, best = I.le('guara-recorde', 0), aberta = 0;
 function novo() { S = { y: 270, vy: 0, x: 0, pts: 0, obs: [], asa: 0, t: 0 }; }
 const bx = () => Math.min(LW * .3, 230);
 const vao = n => Math.max(CFG.vaoMin, CFG.vao - n * 1.6), vel = n => Math.min(CFG.velMax, CFG.vel + n * 2.2);
 function passo(dt) {
+  if (modo === 'pausa') return;
   S.t += dt; S.asa += dt * (S.vy < 0 ? 22 : 8);
   if (modo === 'menu') { S.x += 90 * dt; S.y = 285 + Math.sin(S.t * 2.4) * 12; return; }
   if (modo === 'fim') { S.vy += CFG.gravidade * dt; S.y = Math.min(CH + 6, S.y + S.vy * dt); return; }
@@ -18,9 +19,10 @@ function passo(dt) {
   if (S.y > CH - r) return bateu(); if (S.y < 8) { S.y = 8; S.vy = Math.max(0, S.vy); }
 }
 function bate() { if (modo !== 'jogo') return; S.vy = -CFG.impulso; S.asa = 0; som(330, .07, 'sine', 460); }
-function bateu() { modo = 'fim'; caiu = performance.now(); S.vy = -260; som(180, .3, 'sawtooth', 60); I.registra('voo-do-guara'); const rec = S.pts > best; if (rec) { best = S.pts; I.grava('guara-recorde', best); }
-  setTimeout(() => { $('tit').textContent = I.plural(S.pts, 'ponto', 'pontos'); $('txt').textContent = rec ? 'Novo recorde!' : `Seu recorde: ${best}.`; $('lb').src = I.rosto(rec ? 'festa' : 'triste'); $('lb').className = rec ? 'festa' : 'triste'; $('ir').textContent = 'Voar de novo'; $('cop').hidden = false; $('pt').hidden = true; $('tela').hidden = false; $('ir').focus({ preventScroll: true }); }, 650); }
-function comeca() { liga(); novo(); modo = 'jogo'; $('pt').textContent = 0; $('pt').hidden = false; $('tela').hidden = true; $('ir').blur(); bate(); }
+function bateu() { modo = 'fim'; S.vy = -260; som(180, .3, 'sawtooth', 60); I.registra('voo-do-guara'); const rec = S.pts > best; if (rec) { best = S.pts; I.grava('guara-recorde', best); }
+  setTimeout(() => { $('tit').textContent = I.plural(S.pts, 'ponto', 'pontos'); $('txt').textContent = rec ? 'Novo recorde!' : `Seu recorde: ${best}.`; $('lb').src = I.rosto(rec ? 'festa' : 'triste'); $('lb').className = rec ? 'festa' : 'triste'; $('ir').textContent = 'Voar de novo'; $('cop').hidden = false; $('pt').hidden = true; $('tela').hidden = false; aberta = performance.now(); $('ir').focus({ preventScroll: true }); }, 650); }
+function pausa() { if (modo !== 'jogo') return; modo = 'pausa'; $('tit').textContent = 'Pausa'; $('txt').textContent = 'O guará espera por você.'; $('lb').src = I.rosto('pensando'); $('lb').className = 'pensando'; $('ir').textContent = 'Continuar'; $('cop').hidden = true; $('tela').hidden = false; $('ir').focus({ preventScroll: true }); }
+function comeca() { if (modo === 'fim' && performance.now() - aberta < 500) return; liga(); if (modo === 'pausa') { modo = 'jogo'; $('tela').hidden = true; $('ir').blur(); return bate(); } novo(); modo = 'jogo'; $('pt').textContent = 0; $('pt').hidden = false; $('tela').hidden = true; $('ir').blur(); bate(); }
 // ===== Desenho
 const h = n => { const s = Math.sin(n * 91.7) * 43758.5; return s - Math.floor(s); };
 const el = (c, x, y, a, b, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); };
@@ -56,7 +58,8 @@ function som(f, d, tipo, ate) { if (!A || mudo) return; const o = A.createOscill
 const toque = matchMedia('(pointer:coarse)').matches; $('txt').textContent = `${toque ? 'Toque na tela' : 'Aperte espaço ou clique'} para bater as asas e passe entre as árvores do mangue.${best ? ` Seu recorde: ${best}.` : ''}`;
 $('ir').onclick = comeca; $('cop').onclick = () => I.compartilha(`Fiz ${I.plural(S.pts, 'ponto', 'pontos')} no Voo do Guará. Consegue mais?`, 'voo-do-guara');
 $('som').onclick = e => { mudo = !mudo; $('onda').style.display = mudo ? 'none' : ''; $('som').blur(); };
-cv.addEventListener('pointerdown', bate);
-addEventListener('keydown', e => { if (!/^( |ArrowUp|w|W|Enter)$/.test(e.key) || e.repeat) return; if (modo === 'jogo') { e.preventDefault(); bate(); } else if (!$('tela').hidden && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') { e.preventDefault(); comeca(); } });
+cv.addEventListener('pointerdown', bate); addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('blur', pausa); document.addEventListener('visibilitychange', () => document.hidden && pausa());
+addEventListener('keydown', e => { if (/^(p|P|Escape)$/.test(e.key) && !e.repeat) return modo === 'pausa' ? comeca() : pausa(); if (!/^( |ArrowUp|w|W|Enter)$/.test(e.key) || e.repeat) return; if (modo === 'jogo') { e.preventDefault(); bate(); } else if (!$('tela').hidden && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') { e.preventDefault(); comeca(); } });
 function tam() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; esc = cv.height / 600; LW = cv.width / esc; } addEventListener('resize', tam); tam(); novo();
 let ult = 0, sobra = 0; function quadro(ms) { sobra += Math.min(.1, (ms - ult) / 1000 || 0); ult = ms; while (sobra >= 1 / 120) { if (!(calmo && modo === 'menu')) passo(1 / 120); sobra -= 1 / 120; } desenha(); requestAnimationFrame(quadro); } requestAnimationFrame(quadro);

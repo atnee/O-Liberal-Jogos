@@ -46,7 +46,7 @@ function tecla(k) {
   if (k === 'Backspace') { if (pos > 4 || !atual[pos]) pos = Math.max(0, pos - 1); atual[pos] = ''; }
   else if (k === 'ArrowLeft') pos = Math.max(0, pos - 1);
   else if (k === 'ArrowRight') pos = Math.min(4, pos + 1);
-  else if (k === 'Enter') { const p = atual.join(''); if (p.length < 5) return I.aviso('Faltam letras'); if (Improprias.nunca(p)) return I.aviso('Essa palavra não vale aqui'); if (!aceitas.has(p)) return I.aviso('Não conheço essa palavra'); if (m > 1 && E.t.includes(p)) return I.aviso('Você já tentou essa');
+  else if (k === 'Enter') { const p = atual.join(''); if (p.length < 5) return I.aviso('Faltam letras'); if (Improprias.nunca(p)) return I.aviso('Essa palavra não vale aqui'); if (!aceitas.has(p)) return I.aviso('Não conheço essa palavra'); if (E.t.includes(p)) return I.aviso('Você já tentou essa');
     E.t.push(p); limpa(); I.grava(chave(m), E); if (acabou()) { I.registra(MODOS[m].placar, venceu()); const era = m; setTimeout(() => era === m && resultado(), 700); } }
   else if (/^[a-z]$/.test(k) && pos < 5) { atual[pos] = k; pos++; if (pos > 4) { const v = atual.indexOf(''); if (v >= 0) pos = v; } } // no fim da linha, volta para a casa que ficou vazia
   pinta();

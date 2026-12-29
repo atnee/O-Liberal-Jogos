@@ -5,7 +5,6 @@
 <meta name="description" content="Dirija o Buggy da Equipe Açaí e ultrapasse a meta de veículos antes de o dia acabar.">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Jogos O Liberal"><meta property="og:title" content="Rota do Açaí | Jogos O Liberal"><meta property="og:description" content="Dirija o Buggy da Equipe Açaí e ultrapasse a meta de veículos antes de o dia acabar."><meta property="og:url" content="https://atnee.github.io/O-Liberal-Jogos/jogos/rota-do-acai/"><meta property="og:image" content="https://atnee.github.io/O-Liberal-Jogos/comum/capa-larga.jpg"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="900"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#013a82">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d4a3a">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--azul:#0a2c6b;--creme:#fff6dc;--sol:#ffd23f;--mata:#0d4a3a}
@@ -55,8 +54,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="tela"><h1 id="tit">Rota<br>do Açaí</h1>
  <div id="cx"><img id="lb" src="../../comum/marca/libbot-rosto.webp" alt="LibBot"><div class="n" id="num" hidden></div><p id="txt"></p><div class="b"><button id="ir">Pegar a estrada</button><button id="cop" hidden>Compartilhar</button></div><a id="vt" href="../../" data-volta>Todos os jogos</a></div>
 </div>
-<script src="../../config.js?v=7c10a2d0"></script><script src="../../comum/base.js?v=2592ac58"></script>
-<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=2732d550"></script><script src="cena3d.js?v=695faab7"></script>
+<script src="../../config.js?v=7c10a2d0"></script><script src="../../comum/base.js?v=89e3f1e3"></script>
+<script src="../../comum/vendor/three-rota.js?v=11d8208a"></script><script src="veiculos3d.js?v=2732d550"></script><script src="cena3d.js?v=789be610"></script>
 <script>
 // ===== Ajustes fáceis de mudar =====
 const CFG={duracaoDia:90,metaInicial:40,metaPorDia:9,metaMax:78,velMax:205,velPorDia:5,
@@ -231,6 +230,7 @@ addEventListener('blur',()=>{ptr.clear();for(const k in tec)tec[k]=0;pausa()});
 document.addEventListener('visibilitychange',()=>document.hidden&&pausa());
 let nit=1.75;function tam(){const mudou=W!=innerWidth||H!=innerHeight,d=Math.min(devicePixelRatio||1,nit);W=innerWidth;H=innerHeight;nitido=d;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);HZ=Math.round(H*.42);R=Math.min(W*.92,H*.86);V=R/7;Cena.tamanho(W,H,HZ,V,d);if(mudou){clearTimeout(tam.t);tam.t=setTimeout(ajusta,150)}} // refaz os céus só se a tela mudou de tamanho: é pesado demais para o meio da corrida
 let tem3d=true;try{Cena.inicia(c3)}catch(e){console.error(e);tem3d=false}
+c3.addEventListener('webglcontextlost',e=>{e.preventDefault();pausa()});c3.addEventListener('webglcontextrestored',()=>{try{Cena.reflexo()}catch(e){console.error(e)}});
 addEventListener('resize',tam);tam();
 const hud={};const poe=(i,v)=>{if(hud[i]!==v){hud[i]=v;$(i).textContent=v}};
 function painel(){poe('dia','Dia '+S.dia);poe('fase',E.nome);poe('mt',S.ok?'Bônus':'Faltam');poe('falta',S.ok?'+'+(S.feitos-S.meta<0?0:S.feitos-S.meta):S.meta-S.feitos);poe('met',br(S.pos)+' m');poe('vel',Math.round(S.v/5)*5);$('bi').style.transform=`scaleX(${cl(S.t,0,1)})`}

@@ -21,6 +21,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .p small{display:block;font-size:13px}
 .p b{font:400 22px/1.1 "Lilita One",Impact,sans-serif;white-space:nowrap}
 #meta{flex:1;position:relative}
+/* reservam a largura do maior texto possível: o painel não se mexe quando a velocidade ou a fase mudam */
+#vel::before,#vel::after,#fase::before,#fase::after{display:block;height:0;overflow:hidden;visibility:hidden}
+#vel::before{content:"000"}#vel::after{content:"888"}#fase::before{content:"Pôr do sol"}#fase::after{content:"Meio-dia"}
 #bar{height:8px;border-radius:4px;background:#ffffff30;margin-top:5px;overflow:hidden}
 #bar i{display:block;height:100%;width:100%;background:var(--sol);transform-origin:left;transform:scaleX(0)}
 .met{position:absolute;top:8px;right:12px;font-size:15px;line-height:1.2;white-space:nowrap}
